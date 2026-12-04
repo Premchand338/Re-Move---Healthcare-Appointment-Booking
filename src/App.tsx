@@ -22,7 +22,23 @@ import { RegisterPage } from './pages/RegisterPage';
 import { TherapistListPage } from './pages/TherapistListPage';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { StickyBookingBar } from './components/StickyBookingBar';
-import { AdminLayout, AdminDashboardOverview } from './pages/AdminDashboard';
+import { AdminLayout } from './pages/AdminDashboard';
+import { OverviewPage } from './pages/admin/OverviewPage';
+import { AppointmentsPage } from './pages/admin/AppointmentsPage';
+import { InquiriesPage } from './pages/admin/InquiriesPage';
+import { PatientsPage } from './pages/admin/PatientsPage';
+import { ServicesPage } from './pages/admin/ServicesPage';
+import { MyAppointmentsPage } from './pages/MyAppointmentsPage';
+
+function NotFound() {
+  return (
+    <section className="mx-auto max-w-md px-4 py-24 text-center">
+      <h1 className="font-editorial-serif text-4xl font-bold text-[#181816]">Page not found</h1>
+      <p className="mt-2 text-sm text-neutral-600">This page does not exist. It may have moved.</p>
+      <a href="/" className="ui-btn ui-btn-primary mt-6 inline-flex">Go to the home page</a>
+    </section>
+  );
+}
 
 function LandingExperience() {
   const [selectedJoint, setSelectedJoint] = useState<JointId>('knee');
@@ -185,21 +201,32 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route
-          path="/admin"
+          path="/my-appointments"
           element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminLayout><AdminDashboardOverview /></AdminLayout>
+            <ProtectedRoute allowedRoles={['patient']}>
+              <MyAppointmentsPage />
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/admin/therapists"
-          element={
-            <ProtectedRoute allowedRoles={['admin']}>
-              <AdminLayout><TherapistListPage /></AdminLayout>
-            </ProtectedRoute>
-          }
-        />
+        {([
+          ['/admin', <OverviewPage />],
+          ['/admin/appointments', <AppointmentsPage />],
+          ['/admin/inquiries', <InquiriesPage />],
+          ['/admin/patients', <PatientsPage />],
+          ['/admin/therapists', <TherapistListPage />],
+          ['/admin/services', <ServicesPage />],
+        ] as const).map(([path, page]) => (
+          <Route
+            key={path}
+            path={path}
+            element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <AdminLayout>{page}</AdminLayout>
+              </ProtectedRoute>
+            }
+          />
+        ))}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </div>
   );

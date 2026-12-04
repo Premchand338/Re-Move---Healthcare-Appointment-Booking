@@ -1,20 +1,15 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { Users, Calendar, Stethoscope, ClipboardList, TrendingUp, Clock, LayoutDashboard, LogOut , Menu , X} from 'lucide-react';
-import { api } from '../lib/api';
+import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Users, Calendar, Stethoscope, ClipboardList, LayoutDashboard, LogOut, Menu, X, PhoneCall } from 'lucide-react';
 
-interface DashboardStats {
-  totalPatients: number;
-  totalTherapists: number;
-  todayAppointments: number;
-}
-
+// Ordered by how often the desk uses them: today's work first, setup last.
 const sidebarItems = [
-  { label: 'Overview', icon: LayoutDashboard, path: '/admin', enabled: true },
-  { label: 'Therapists', icon: Stethoscope, path: '/admin/therapists', enabled: true },
-  { label: 'Patients', icon: Users, path: '/admin/patients', enabled: false },       // future
-  { label: 'Appointments', icon: Calendar, path: '/admin/appointments', enabled: false }, // future
-  { label: 'Services', icon: ClipboardList, path: '/admin/services', enabled: false },    // future
+  { label: 'Today', icon: LayoutDashboard, path: '/admin', enabled: true },
+  { label: 'Appointments', icon: Calendar, path: '/admin/appointments', enabled: true },
+  { label: 'Call-back requests', icon: PhoneCall, path: '/admin/inquiries', enabled: true },
+  { label: 'Patients', icon: Users, path: '/admin/patients', enabled: true },
+  { label: 'Physiotherapists', icon: Stethoscope, path: '/admin/therapists', enabled: true },
+  { label: 'Services', icon: ClipboardList, path: '/admin/services', enabled: true },
 ];
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -123,93 +118,6 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
       {/* Main content */}
        <main className="flex-1 overflow-y-auto pt-14 lg:pt-0">{children}</main>
-    </div>
-  );
-}
-
-export function AdminDashboardOverview() {
-  const [stats, setStats] = useState<DashboardStats>({
-    totalPatients: 0,
-    totalTherapists: 0,
-    todayAppointments: 0,
-  });
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const [patients, therapists, appointments] = await Promise.all([
-          api.get<any[]>('/patients').catch(() => []),
-          api.get<any[]>('/therapists'),
-          api.get<any[]>('/appointments'),
-        ]);
-
-        const today = new Date().toISOString().split('T')[0];
-        const todayAppointments = appointments.filter(
-          (apt) => apt.appointmentAt.startsWith(today) && apt.status === 'booked'
-        ).length;
-
-        setStats({
-          totalPatients: patients.length,
-          totalTherapists: therapists.length,
-          todayAppointments,
-        });
-      } catch (error) {
-        console.error('Failed to fetch dashboard stats:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchStats();
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#8C3B2F] border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  return (
-    <div className="px-8 py-8">
-      <h1 className="font-editorial-serif text-3xl font-bold text-[#181816] mb-1">Overview</h1>
-      <p className="text-sm text-neutral-600 font-clinical-mono mb-8">Welcome back, Administrator</p>
-
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-2xl p-6 border-2 border-[#E3DED3] hover:border-[#8C3B2F] transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-[#8C3B2F]/10 rounded-xl flex items-center justify-center">
-              <Users className="w-6 h-6 text-[#8C3B2F]" />
-            </div>
-            <TrendingUp className="w-5 h-5 text-neutral-400" />
-          </div>
-          <p className="text-3xl font-bold text-[#181816] font-editorial-serif">{stats.totalPatients}</p>
-          <p className="text-xs font-clinical-mono text-neutral-600 mt-1 uppercase tracking-wider">Total Patients</p>
-        </div>
-
-        <div className="bg-white rounded-2xl p-6 border-2 border-[#E3DED3] hover:border-[#8C3B2F] transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-[#1F4E45]/10 rounded-xl flex items-center justify-center">
-              <Stethoscope className="w-6 h-6 text-[#1F4E45]" />
-            </div>
-            <TrendingUp className="w-5 h-5 text-neutral-400" />
-          </div>
-          <p className="text-3xl font-bold text-[#181816] font-editorial-serif">{stats.totalTherapists}</p>
-          <p className="text-xs font-clinical-mono text-neutral-600 mt-1 uppercase tracking-wider">Active Therapists</p>
-        </div>
-
-        <div className="bg-white rounded-2xl p-6 border-2 border-[#E3DED3] hover:border-[#8C3B2F] transition-colors">
-          <div className="flex items-center justify-between mb-4">
-            <div className="w-12 h-12 bg-[#5A5750]/10 rounded-xl flex items-center justify-center">
-              <Calendar className="w-6 h-6 text-amber-600" />
-            </div>
-            <Clock className="w-5 h-5 text-neutral-400" />
-          </div>
-          <p className="text-3xl font-bold text-[#181816] font-editorial-serif">{stats.todayAppointments}</p>
-          <p className="text-xs font-clinical-mono text-neutral-600 mt-1 uppercase tracking-wider">Today's Bookings</p>
-        </div>
-      </div>
     </div>
   );
 }

@@ -15,6 +15,19 @@ const appointmentColumns = `
   patient_note AS "patientNote", therapist_note AS "therapistNote",
   cancelled_at AS "cancelledAt", created_at AS "createdAt", updated_at AS "updatedAt"
 `
+/** Read views add who/what/how-long so screens do not need extra lookups per row. */
+const detailedFrom = `
+  SELECT a.appointment_id AS "id", a.patient_id AS "patientId", a.therapist_id AS "therapistId",
+    a.service_id AS "serviceId", a.appointment_at AS "appointmentAt", a.status,
+    a.patient_note AS "patientNote", a.therapist_note AS "therapistNote",
+    a.cancelled_at AS "cancelledAt", a.created_at AS "createdAt", a.updated_at AS "updatedAt",
+    p.full_name AS "patientName", p.phone AS "patientPhone",
+    t.full_name AS "therapistName", s.name AS "serviceName", s.duration_minutes AS "durationMinutes"
+  FROM appointments a
+  JOIN patients p ON p.patient_id = a.patient_id
+  JOIN therapists t ON t.therapist_id = a.therapist_id
+  JOIN services s ON s.service_id = a.service_id
+`
 
 function apiError(status: number, code: string, message: string): never {
   const error = new Error(message) as Error & { status: number; code: string }
@@ -110,10 +123,10 @@ router.get('/', requireAuth, async (req: AuthRequest, res, next) => {
       const own = scope.role === 'patient' ? scope.patientId : scope.therapistId
       if (!own) return res.json({ success: true, data: [] })
       values.push(own)
-      filters.push(`${scope.role === 'patient' ? 'patient_id' : 'therapist_id'} = $1`)
+      filters.push(`${scope.role === 'patient' ? 'a.patient_id' : 'a.therapist_id'} = $1`)
     }
     // Patients and therapists cannot widen their scope with query filters; admins may filter freely.
-    const allowed = scope.role === 'admin' ? { patientId: 'patient_id', therapistId: 'therapist_id', status: 'status' } : { status: 'status' }
+    const allowed = scope.role === 'admin' ? { patientId: 'a.patient_id', therapistId: 'a.therapist_id', status: 'a.status' } : { status: 'a.status' }
     for (const [key, column] of Object.entries(allowed)) {
       const value = req.query[key]
       if (typeof value === 'string' && value) {
@@ -122,7 +135,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res, next) => {
       }
     }
     const where = filters.length ? `WHERE ${filters.join(' AND ')}` : ''
-    const { rows } = await pool.query<Appointment>(`SELECT ${appointmentColumns} FROM appointments ${where} ORDER BY appointment_at`, values)
+    const { rows } = await pool.query<Appointment>(`${detailedFrom} ${where} ORDER BY a.appointment_at`, values)
     res.json({ success: true, data: rows })
   } catch (error) { next(error) }
 })
@@ -130,7 +143,7 @@ router.get('/', requireAuth, async (req: AuthRequest, res, next) => {
 router.get('/:id', requireAuth, async (req: AuthRequest, res, next) => {
   try {
     const scope = await scopeOf(req)
-    const { rows } = await pool.query<Appointment>(`SELECT ${appointmentColumns} FROM appointments WHERE appointment_id = $1`, [parseId(req.params.id)])
+    const { rows } = await pool.query<Appointment>(`${detailedFrom} WHERE a.appointment_id = $1`, [parseId(req.params.id)])
     if (!rows[0] || !owns(scope, rows[0])) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Appointment not found' } })
     res.json({ success: true, data: rows[0] })
   } catch (error) { next(error) }

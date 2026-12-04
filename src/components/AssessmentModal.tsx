@@ -5,6 +5,7 @@ import { CLINICAL_JOINTS } from '../data/clinicalData';
 import { X, Check, ArrowRight, ArrowLeft, Shield, Calendar, Clock, Sparkles } from 'lucide-react';
 import type { Therapist } from '../types/therapist';
 import { api } from '../lib/api';
+import { useNavigate } from 'react-router-dom';
 
 interface AssessmentModalProps {
   isOpen: boolean;
@@ -60,6 +61,8 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
   const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
   const [visitDate, setVisitDate] = useState(() => indiaDate(1));
   const [profile, setProfile] = useState<Profile>(null);
+  const navigate = useNavigate();
+  const loggedIn = !!localStorage.getItem('token');
 
   // Load therapists (and the signed-in patient's saved profile) when step 4 is reached
   useEffect(() => {
@@ -591,8 +594,16 @@ const handleSubmit = async () => {
                       </div>
                     </div>
 
-                    {/* Patient Info Fields: asked only until a profile exists */}
-                    {profile ? (
+                    {/* Patient Info Fields: asked only until a profile exists. Visitors log in first, before filling anything. */}
+                    {!loggedIn ? (
+                      <div role="status" className="mb-4 rounded-xl border border-[#8C3B2F]/30 bg-[#F4E8E4] p-4 text-sm text-[#5A5750]">
+                        <p className="mb-3"><b className="text-[#1F1F1F]">Log in to confirm this booking.</b> New here? Creating an account takes a minute and saves your details for next time.</p>
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => { resetAndClose(); navigate('/login'); }} className="ui-btn ui-btn-primary ui-btn-small">Log in</button>
+                          <button type="button" onClick={() => { resetAndClose(); navigate('/register'); }} className="ui-btn ui-btn-secondary ui-btn-small">Create account</button>
+                        </div>
+                      </div>
+                    ) : profile ? (
                       <p className="mb-4 rounded-xl border border-[#E3DED3] bg-white p-3 text-xs text-[#5A5750]">
                         Booking as <b className="text-[#1F1F1F]">{profile.fullName}</b> · {profile.phone}
                       </p>
@@ -682,7 +693,7 @@ const handleSubmit = async () => {
             <button
               id="assessment-submit-next"
               onClick={handleNext}
-              disabled={submitting || (assessment.step === 4 && (loadingTherapists || !currentSpecialist || !assessment.selectedSlot))}
+              disabled={submitting || (assessment.step === 4 && (!loggedIn || loadingTherapists || !currentSpecialist || !assessment.selectedSlot))}
               className="ui-btn ui-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? (

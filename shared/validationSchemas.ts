@@ -110,6 +110,8 @@ export const appointmentUpdateSchema = z.object({
   'Send at least one field to update',
 )
 
+export const inquiryStatusSchema = z.strictObject({ status: z.enum(['new', 'contacted', 'closed']) })
+
 export const inquirySchema = z.object({
   fullName: requiredText('Name is required', 120),
   phone: phoneSchema,

@@ -37,6 +37,14 @@ router.get('/', async (_req, res, next) => {
   } catch (error) { next(error) }
 })
 
+/** Admin view: every service, including deactivated ones, so they can be switched back on. */
+router.get('/all', requireAuth, requireRole('admin'), async (_req, res, next) => {
+  try {
+    const { rows } = await pool.query<Service>(`SELECT ${serviceColumns} FROM services ORDER BY active DESC, service_id`)
+    res.json({ success: true, data: rows })
+  } catch (error) { next(error) }
+})
+
 router.get('/:id', async (req, res, next) => {
   try {
     const { rows } = await pool.query<Service>(`SELECT ${serviceColumns} FROM services WHERE service_id = $1 AND active = true`, [parseId(req.params.id)])
@@ -53,7 +61,7 @@ router.patch('/:id', requireAuth, requireRole('admin'), validate(serviceUpdateSc
     const sets = entries.map(([key], index) => `${sqlColumns[key]} = $${index + 1}`)
     const values = entries.map(([, value]) => value)
     const { rows } = await pool.query<Service>(
-      `UPDATE services SET ${sets.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE service_id = $${values.length + 1} AND active = true RETURNING ${serviceColumns}`,
+      `UPDATE services SET ${sets.join(', ')}, updated_at = CURRENT_TIMESTAMP WHERE service_id = $${values.length + 1} RETURNING ${serviceColumns}`,
       [...values, id],
     )
     if (!rows[0]) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Service not found' } })

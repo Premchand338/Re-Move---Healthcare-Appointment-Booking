@@ -167,7 +167,19 @@ export const Header: React.FC<HeaderProps> = ({
                       <span>Admin Dashboard</span>
                     </button>
                   )}
-                  
+                  {userRole === 'patient' && (
+                    <button
+                      onClick={() => {
+                        setShowLogoutMenu(false);
+                        navigate('/my-appointments');
+                      }}
+                      className="w-full flex items-center gap-2 rounded-xl px-4 py-2.5 text-[#181816] font-clinical-mono text-[11px] font-bold uppercase tracking-wider hover:bg-[#EFECE3] transition-colors mb-1"
+                    >
+                      <Clock size={14} className="text-[#8C3B2F]" />
+                      <span>My appointments</span>
+                    </button>
+                  )}
+
                   <button
                     onClick={() => {
                       setShowLogoutMenu(false);
