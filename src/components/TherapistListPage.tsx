@@ -92,7 +92,7 @@ export function SpecialistFaculty({
                   <img
                     src={t.avatarUrl || 'https://via.placeholder.com/80'}
                     alt={t.fullName}
-                    className="h-[4.5rem] w-[4.5rem] rounded-2xl object-cover border border-[#E3DED3] shadow-sm"
+                    className="h-18 w-18 rounded-2xl object-cover border border-[#E3DED3] shadow-sm"
                   />
                   <div className="min-w-0">
                     <div className="font-editorial-serif text-xl font-bold text-[#1F1F1F]">

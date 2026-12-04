@@ -36,68 +36,68 @@ export const AboutUs: React.FC<AboutUsProps> = ({
   const clinicalPrinciples = [
     {
       num: '01',
-      titleEN: 'Natural Asymmetry & Dynamic Equilibrium',
+      titleEN: 'Full-Body Alignment & Dynamic Balance',
       titleHI: 'स्वाभाविक शारीरिक संतुलन व गतिशीलता',
       meaningEN:
         'The human body is never mathematically identical on both sides. Imposing rigid, artificial symmetry causes joint impingement. We harmonize your lived asymmetry into effortless dynamic balance.',
       meaningHI:
         'मानव शरीर दोनों तरफ गणितीय रूप से बिल्कुल एक जैसा नहीं होता। कठोर कृत्रिम नियमों के बजाय हम आपके शरीर के स्वाभाविक लचीलेपन और संतुलन को पुनर्स्थापित करते हैं।',
-      metricEN: 'Bilateral Dynamic Equilibrium',
+      metricEN: 'Restoring natural balance & posture',
       metricHI: 'द्विपक्षीय गतिशील संतुलन'
     },
     {
       num: '02',
-      titleEN: 'Clinical Clarity: Zero Clutter or Placebos',
+      titleEN: 'Hands-On Active Care',
       titleHI: 'स्पष्ट वैज्ञानिक उपचार: कोई दिखावा या खानापूर्ति नहीं',
       meaningEN:
         'Conventional clinics overwhelm patients with passive machines, ultrasound wands, and confusing jargon. We focus exclusively on active doctoral manual care and progressive load training.',
       meaningHI:
         'पारंपरिक क्लीनिकों में मरीजों को हीटिंग पैड लगाकर छोड़ दिया जाता है। हम केवल वरिष्ठ डॉक्टर द्वारा निर्देशित 1-on-1 मैनुअल थेरेपी और वैज्ञानिक अभ्यासों पर केंद्रित रहते हैं।',
-      metricEN: 'Zero Passive Machine Placebos',
+      metricEN: 'No passive machines or temporary fixes',
       metricHI: 'शून्य निष्क्रिय मशीनें'
     },
     {
       num: '03',
-      titleEN: 'The Spatial Interval: Joint Decompression',
+      titleEN: ' Spine & Joint Decompression',
       titleHI: 'प्राकृतिक अंतराल (MA): जोड़ों और नसों का तनाव-मुक्त होना',
       meaningEN:
         'Applying the principle of "Ma" (spatial pause and breathing room), compressed spinal nerves and cartilage heal when tension is released through precision vector mobilization.',
       meaningHI:
         'स्पेशल अंतराल सिद्धांत के अनुसार, जब संकुचित डिस्क और दबी हुई नसों के बीच का दबाव हटता है, तो शरीर प्राकृतिक रूप से दर्द से मुक्त होकर तेजी से ठीक होता है।',
-      metricEN: 'Micro-Joint Decompression',
+      metricEN: 'Targeted relief for joints & compressed nerves',
       metricHI: 'माइक्रो-जॉइंट डीकंप्रेशन'
     },
     {
       num: '04',
-      titleEN: 'Understated Mastery & Doctoral Care',
+      titleEN: 'Doctoral Specialist Oversight ',
       titleHI: 'वरिष्ठ डॉक्टरों की प्रत्यक्ष देखरेख और अनुभव',
       meaningEN:
         'Clinical excellence requires neither flash nor hype. Our doctoral specialists practice quiet, deeply honed manual mobilization, letting patient outcomes speak through restored mobility.',
       meaningHI:
         'हमारा क्लिनिकल स्टाफ उच्च योग्यता प्राप्त फिजियोथेरेपिस्टों से युक्त है जो शांति और धैर्य के साथ हर मरीज की समस्या की जड़ तक जाकर उसका समाधान करते हैं।',
-      metricEN: '100% Doctoral-Led Care',
+      metricEN: '100% board-certified physical therapists',
       metricHI: '१००% डॉक्टर-निर्देशित उपचार'
     },
     {
       num: '05',
-      titleEN: 'Tranquil Movement Environment',
+      titleEN: 'Private Treatment Suites',
       titleHI: 'शांत और आरामदायक क्लिनिकल वातावरण',
       meaningEN:
         'We reject chaotic, sterile, noisy hospital corridors. Kinetic clinics in Mumbai, Thane, and Bhiwandi offer quiet, private treatment suites with acoustic calm and focused attention.',
       meaningHI:
         'अस्पताल के शोर-शराबे और तनाव से दूर, हमारे मुंबई, ठाणे और भिवंडी के केंद्र शांतिपूर्ण, निजी और आरामदायक वातावरण प्रदान करते हैं।',
-      metricEN: 'Private 1-on-1 Suites',
+      metricEN: '1-on-1 Suites',
       metricHI: 'निजी उपचार केबिन'
     },
     {
       num: '06',
-      titleEN: 'Neuromuscular Reassurance & Confident Living',
+      titleEN: 'Neuromuscular Reconditioning',
       titleHI: 'आत्मविश्वास से भरपूर गतिविधि और भय-मुक्त गति',
       meaningEN:
         'Recovery demands calming the nervous system. By cultivating calm physiological states during movement, the neuromuscular system safely integrates new patterns without pain guarding.',
       meaningHI:
         'दर्द के डर को दूर कर शरीर में दोबारा आत्मविश्वास जगाना आवश्यक है, ताकि आप दैनिक गतिविधियों में बिना किसी झिझक के स्वतंत्र रूप से चल-फिर सकें।',
-      metricEN: 'Neuromuscular Calming',
+      metricEN: 'Restoring functional strength & stability',
       metricHI: 'न्यूरोमस्कुलर री-एजुकेशन'
     }
   ];
@@ -169,20 +169,20 @@ export const AboutUs: React.FC<AboutUsProps> = ({
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-[#F4E8E4] border border-[#8C3B2F]/30 rounded-full text-xs font-clinical-mono text-[#8C3B2F] mb-4 font-bold">
               <span className="w-1.5 h-1.5 rounded-full bg-[#181816]" />
               <span className="uppercase tracking-widest">
-                {language === 'HI' ? 'प्राकृतिक स्पेस और संतुलन' : 'MA PRINCIPLE · SPATIAL INTERVAL & EQUILIBRIUM'}
+                {language === 'HI' ? 'प्राकृतिक स्पेस और संतुलन' : 'DOCTOR-LED · 1-ON-1 CARE'}
               </span>
             </div>
 
             <h1 className="font-editorial-serif text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight text-[#181816] leading-[1.12] mb-6">
               {language === 'HI' 
                 ? 'जहां जोड़ों का प्राकृतिक स्पेस और समर्पित डॉक्टर आपको बिना दर्द चलने की आजादी देते हैं।'
-                : 'Where anatomical breathing room meets doctoral orthopedic physical therapy.'}
+                : <>Move without pain. Recover with  <br></br> <span className="inline-block rounded-md border p-3 font-bold text-[#cd4530] my-3">Expert 1-on-1 care</span></>}
             </h1>
 
             <p className="font-editorial-sans text-base sm:text-lg text-[#5A5750] leading-relaxed mb-6 max-w-2xl">
               {language === 'HI'
                 ? 'काइनेटिक की स्थापना एक स्पष्ट विश्वास के साथ की गई थी: मानव शरीर भीड़भाड़ वाले, मशीनों से भरे अस्पतालों में नहीं, बल्कि शांत वातावरण में वरिष्ठ डॉक्टरों की प्रत्यक्ष मैनुअल थेरेपी और व्यक्तिगत मार्गदर्शन से स्वस्थ होता है।'
-                : 'Kinetic was founded on a singular conviction: human joints do not heal in noisy, factory-like hospital rows with passive machines. They recover when doctoral physical therapists honor the natural movement of the body through gentle joint decompression and 1-on-1 guided recovery.'}
+                : 'No crowded clinics or passive machines. Get dedicated, doctor-led orthopedic treatment in private, peaceful spaces designed to restore your natural movement.'}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -190,7 +190,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                 onClick={onStartAssessment}
                 className="ui-btn ui-btn-primary"
               >
-                <span>{t('reserveSession')}</span>
+                <span>{t('Book a Session')}</span>
                 <ArrowRight size={13} />
               </button>
 
@@ -239,16 +239,16 @@ export const AboutUs: React.FC<AboutUsProps> = ({
             <div>
               <div className="flex items-center gap-2 text-xs font-clinical-mono uppercase tracking-[0.2em] text-[#181816] mb-2 font-bold">
                 <Sparkles size={13} className="text-[#181816]" />
-                <span>{language === 'HI' ? 'उपचार के मूल सिद्धांत' : 'The Architecture of Healing'}</span>
+                <span>{language === 'HI' ? 'उपचार के मूल सिद्धांत' : 'OUR TREATMENT METHOD'}</span>
               </div>
               <h2 className="font-editorial-serif text-3xl sm:text-4xl text-[#181816] font-normal">
-                {language === 'HI' ? 'काइनेटिक के ६ क्लिनिकल सिद्धांत' : 'The Six Kinetic Clinical Tenets'}
+                {language === 'HI' ? 'काइनेटिक के ६ क्लिनिकल सिद्धांत' : 'The 6 Pillars of Your Recovery'}
               </h2>
             </div>
-            <p className="text-sm text-[#5A5750] font-editorial-sans max-w-md leading-relaxed">
+            <p className="text-lg text-[#5A5750] font-editorial-sans max-w-md leading-relaxed">
               {language === 'HI'
                 ? 'प्राकृतिक स्थान (Ma) और वैज्ञानिक फिजियोथेरेपी का सामंजस्य आपके जोड़ों को तनावमुक्त कर स्वाभाविक रूप से दर्द समाप्त करता है।'
-                : 'The principle of Ma (spatial breathing room) guides how we decompress nerves, restore posture, and eliminate chronic pain permanently.'}
+                : 'We decompress pinched nerves, restore natural alignment, and eliminate chronic pain at the source—not just mask the symptoms.'}
             </p>
           </div>
 

@@ -56,7 +56,7 @@ const KINETIC_SERVICES = [
   {
     id: 'cervical-equilibrium',
     title: 'Cervical Equilibrium & Ergonomic Health',
-    subtext: 'Vestibular balance, suboccipital release & desk posture correction',
+    subtext: 'Personalized 1-on-1 rehabilitation for desk-posture strain, spine health, and chronic joint pain.',
     category: 'Cervical Spine',
     code: 'SRV-07'
   }
@@ -183,7 +183,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="flex items-center gap-2.5">
               <span className="flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/30 px-3 py-1 rounded-full text-xs font-clinical-mono text-white font-bold tracking-wider shadow-lg shadow-black/10">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                DOCTORAL PHYSICAL THERAPY &amp; MOTION LABS
+                EVIDENCE-BASED RECOVERY & MOBILITY CLINIC
               </span>
               {/* <span className="hidden sm:inline text-neutral-500 font-clinical-mono text-xs">·</span>
               <span className="hidden sm:inline font-clinical-mono text-xs text-neutral-300">
@@ -212,7 +212,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
               {/* Main Headline with Animated Rotating Text */}
               <h1 className="font-editorial-serif text-3xl sm:text-4xl md:text-5xl lg:text-[3.4rem] font-normal tracking-tight text-white leading-[1.1] mb-4">
-                Clinical physical therapy for{' '}
+              Precision Physical Therapy for{' '}
                 <span className="inline-block relative min-h-[1.25em] align-top text-[#F7F4EE]">
                   <AnimatePresence mode="wait">
                     <motion.span
@@ -321,30 +321,72 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
 
     
-              <div className="bg-[#1F1F1F]/82 backdrop-blur-md text-[#F7F4EE] rounded-2xl p-3.5 border border-[#8C3B2F]/60 real-shadow-lg shadow-black/25 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-xl bg-[#1F4E45]/20 text-[#F7F4EE] flex items-center justify-center shrink-0 border border-[#1F4E45]/50">
+              {/* <div className="flex flex-col items-stretch gap-3 rounded-2xl border border-[#8C3B2F]/60 bg-[#1F1F1F]/82 p-4 text-[#F7F4EE] shadow-black/25 real-shadow-lg backdrop-blur-md">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#1F4E45]/50 bg-[#1F4E45]/20 text-[#F7F4EE]">
                     <Calendar size={16} />
-                  </div>
-                  <div>
-                    <div className="text-[9px] font-clinical-mono font-bold uppercase tracking-wider text-[#F7F4EE]">
-                      Next Available Session
-                    </div>
-                    <div className="text-sm font-bold font-clinical-mono text-white">
-                      Today · 4:15 PM
-                    </div>
-                  </div>
+                </div>
+                <div className="font-clinical-mono text-[10px] font-bold uppercase tracking-wider leading-tight text-[#F7F4EE]">
+                  Next Available Session
+                </div>
+                <div className="font-clinical-mono text-sm font-bold leading-tight text-white">
+                  Today · 4:15 PM
                 </div>
 
                 <button
                   type="button"
                   onClick={() => onStartAssessment(selectedJoint)}
-                  className="ui-btn ui-btn-primary px-3.5 py-2 text-[10px] sm:text-[11px]"
+                  className="ui-btn ui-btn-primary min-h-10 w-full justify-center whitespace-nowrap px-3.5 py-2 text-[10px] tracking-[0.08em] sm:text-[11px] sm:tracking-[0.08em]"
                 >
-                  <span>Book Your Appointment</span>
+                  <span>Book a Consultation</span>
                   <ArrowRight size={12} />
                 </button>
-              </div>
+              </div> */}
+
+              <div className="group rounded-2xl border border-[#8C3B2F]/50 bg-[#1F1F1F]/85 p-4 text-[#F7F4EE] shadow-black/25 real-shadow-lg backdrop-blur-md">
+  {/* Header */}
+  <div className="flex items-start justify-between gap-3">
+    <div className="flex items-center gap-2.5">
+      <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#1F4E45]/50 bg-[#1F4E45]/15">
+        <Calendar size={15} />
+      </div>
+
+      <div>
+        <div className="font-clinical-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#B8B2A8]">
+          Next Available
+        </div>
+        <div className="mt-0.5 font-clinical-mono text-sm font-bold text-white">
+          Today · 4:15 PM
+        </div>
+      </div>
+    </div>
+
+    <span className="mt-1 h-2 w-2 rounded-full bg-[#5F9F8A] shadow-[0_0_8px_#5F9F8A]" />
+  </div>
+
+  {/* Divider */}
+  <div className="my-4 h-px bg-white/8" />
+
+  {/* Availability context */}
+  <div className="flex items-center justify-between gap-3">
+    <div>
+      <div className="font-clinical-mono text-[9px] uppercase tracking-[0.12em] text-[#8F8A82]">
+        Initial consultation
+      </div>
+      <div className="mt-1 text-xs text-[#D8D3CA]">
+        Clinic · 30 min
+      </div>
+    </div>
+
+    <button
+      type="button"
+      onClick={() => onStartAssessment(selectedJoint)}
+      className="ui-btn ui-btn-primary min-h-10 shrink-0 justify-center gap-2 px-4 text-[10px] font-bold uppercase tracking-[0.08em]"
+    >
+      <span>Book A Consultation</span>
+      <ArrowRight size={12} />
+    </button>
+  </div>
+</div>
 
             </div>
 
