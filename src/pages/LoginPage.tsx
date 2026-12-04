@@ -67,16 +67,18 @@ export const LoginPage: React.FC = () => {
           
           {/* Error Message Display */}
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               {error}
             </div>
           )}
 
           <div>
-            <label className="mb-2 block font-clinical-mono text-[11px] uppercase tracking-widest text-[#5A5750]">
+            <label htmlFor="login-email" className="mb-2 block font-clinical-mono text-[11px] uppercase tracking-widest text-[#5A5750]">
               Email address
             </label>
             <input
+              id="login-email"
+              autoComplete="email"
               type="email"
               required
               value={email}
@@ -88,10 +90,12 @@ export const LoginPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="mb-2 block font-clinical-mono text-[11px] uppercase tracking-widest text-[#5A5750]">
+            <label htmlFor="login-password" className="mb-2 block font-clinical-mono text-[11px] uppercase tracking-widest text-[#5A5750]">
               Password
             </label>
             <input
+              id="login-password"
+              autoComplete="current-password"
               type="password"
               required
               value={password}
@@ -119,9 +123,8 @@ export const LoginPage: React.FC = () => {
             >
               Create account
             </button>
-            <button type="button" className="ui-link">
-              Forgot password?
-            </button>
+            {/* No self-service reset yet: say so instead of a button that does nothing. */}
+            <span>Forgot password? Call the clinic.</span>
           </div>
         </form>
       </div>

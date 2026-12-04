@@ -20,6 +20,15 @@ interface SubmitResponse {
   appointmentAt: string;
 }
 
+type Profile = { fullName: string; phone: string } | null;
+
+/** A date in India (YYYY-MM-DD), `days` from today. The clinic works in India time wherever the browser is. */
+const indiaDate = (days: number) => new Date(Date.now() + 330 * 60_000 + days * 86_400_000).toISOString().slice(0, 10);
+const BOOKING_WINDOW_DAYS = 60;
+/** Used when a therapist has not listed their own times; the server accepts any valid time for them. */
+const CLINIC_SLOTS = ['10:00 AM', '12:00 PM', '4:00 PM', '6:30 PM'];
+const formatVisitDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+
 export const AssessmentModal: React.FC<AssessmentModalProps> = ({
   isOpen,
   onClose,
@@ -49,11 +58,14 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
   const [therapists, setTherapists] = useState<Therapist[]>([]);
   const [loadingTherapists, setLoadingTherapists] = useState(false);
   const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
+  const [visitDate, setVisitDate] = useState(() => indiaDate(1));
+  const [profile, setProfile] = useState<Profile>(null);
 
-  // Load therapists from backend when modal opens or step 4 is reached
+  // Load therapists (and the signed-in patient's saved profile) when step 4 is reached
   useEffect(() => {
     if (isOpen && assessment.step === 4) {
       loadTherapists();
+      api.get<{ patient: Profile }>('/auth/me').then((me) => setProfile(me.patient)).catch(() => setProfile(null));
     }
   }, [isOpen, assessment.step]);
 
@@ -135,13 +147,10 @@ const handleSubmit = async () => {
       primaryGoal: assessment.primaryGoal,
       notes: assessment.notes,
       therapistId: therapistIdNum,
-      appointmentSlot: assessment.selectedSlot
-    });
-
-    console.log('Booking payload:', {
-      bodyPart: assessment.selectedJoint,
-      therapistId: therapistIdNum,
       appointmentSlot: assessment.selectedSlot,
+      appointmentDate: visitDate,
+      // Only needed the first time; afterwards the saved profile is used.
+      ...(profile ? {} : { fullName: assessment.patientName.trim(), phone: assessment.patientPhone.trim() }),
     });
 
     setAppointmentRef(`#KT-${new Date().getFullYear()}-${response.appointmentId}`);
@@ -278,7 +287,7 @@ const handleSubmit = async () => {
               </h3>
 
               <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed text-[#5A5750]">
-                You are confirmed with <strong className="text-[#1F1F1F]">{specialistName}</strong> for {assessment.selectedSlot} tomorrow. A calendar invite and SMS confirmation have been dispatched.
+                You are booked with <strong className="text-[#1F1F1F]">{specialistName}</strong> on {formatVisitDate(visitDate)} at {assessment.selectedSlot}. Please keep this reference; the clinic may call you to confirm.
               </p>
 
               <div className="mx-auto mb-6 max-w-md space-y-2.5 rounded-2xl border border-[#E3DED3] bg-white p-5 text-left font-clinical-mono text-xs shadow-sm">
@@ -288,11 +297,11 @@ const handleSubmit = async () => {
                 </div>
                 <div className="flex justify-between border-b border-[#E3DED3] pb-2">
                   <span className="text-[#5A5750]">Treating Clinician:</span>
-                  <span className="font-bold text-[#1F1F1F]">{specialistName} ({currentSpecialist.degrees})</span>
+                  <span className="font-bold text-[#1F1F1F]">{specialistName}{currentSpecialist.degrees ? ` (${currentSpecialist.degrees})` : ''}</span>
                 </div>
                 <div className="flex justify-between border-b border-[#E3DED3] pb-2">
                   <span className="text-[#5A5750]">Appointment Time:</span>
-                  <span className="font-bold text-[#1F1F1F]">Tomorrow · {assessment.selectedSlot}</span>
+                  <span className="font-bold text-[#1F1F1F]">{formatVisitDate(visitDate)} · {assessment.selectedSlot}</span>
                 </div>
                 {/* Removed - no backend support yet, see backend simplification plan */}
                 {/* <div className="flex justify-between">
@@ -540,12 +549,27 @@ const handleSubmit = async () => {
 
                     {/* Available Slot Picker with Crisp Feedback */}
                     <div className="mb-4">
-                      <label className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-2">
-                        Select Preferred Slot (Tomorrow):
+                      <label htmlFor="visit-date" className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-2">
+                        Date
                       </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {currentSpecialist.availableSlots.map((slot) => (
+                      <input
+                        id="visit-date"
+                        type="date"
+                        required
+                        min={indiaDate(1)}
+                        max={indiaDate(BOOKING_WINDOW_DAYS)}
+                        value={visitDate}
+                        onChange={(e) => setVisitDate(e.target.value)}
+                        className="mb-3 w-full rounded-xl border border-[#E3DED3] bg-white p-2.5 text-xs font-medium text-[#1F1F1F] focus:border-[#8C3B2F] focus:outline-none sm:w-60"
+                      />
+                      <p id="visit-time-label" className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-2">
+                        Time
+                      </p>
+                      <div className="grid grid-cols-3 gap-2" role="group" aria-labelledby="visit-time-label">
+                        {(currentSpecialist.availableSlots?.length ? currentSpecialist.availableSlots : CLINIC_SLOTS).map((slot) => (
                           <button
+                            type="button"
+                            aria-pressed={assessment.selectedSlot === slot}
                             key={slot}
                             onClick={() => setAssessment({ ...assessment, selectedSlot: slot })}
                             className={`py-2 text-xs font-clinical-mono rounded-xl border transition-all duration-150 cursor-pointer font-bold ${
@@ -560,13 +584,20 @@ const handleSubmit = async () => {
                       </div>
                     </div>
 
-                    {/* Patient Info Fields */}
+                    {/* Patient Info Fields: asked only until a profile exists */}
+                    {profile ? (
+                      <p className="mb-4 rounded-xl border border-[#E3DED3] bg-white p-3 text-xs text-[#5A5750]">
+                        Booking as <b className="text-[#1F1F1F]">{profile.fullName}</b> · {profile.phone}
+                      </p>
+                    ) : (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                       <div>
-                        <label className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1">
+                        <label htmlFor="patient-name" className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1">
                           Full Name:
                         </label>
                         <input
+                          id="patient-name"
+                          autoComplete="name"
                           type="text"
                           placeholder="e.g. Arjun Mehta"
                           value={assessment.patientName}
@@ -575,10 +606,13 @@ const handleSubmit = async () => {
                         />
                       </div>
                       <div>
-                        <label className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1">
+                        <label htmlFor="patient-phone" className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1">
                           Mobile Number:
                         </label>
                         <input
+                          id="patient-phone"
+                          autoComplete="tel"
+                          inputMode="tel"
                           type="tel"
                           placeholder="+91 98200 XXXXX"
                           value={assessment.patientPhone}
@@ -587,6 +621,7 @@ const handleSubmit = async () => {
                         />
                       </div>
                     </div>
+                    )}
 
                     {/* Insurance Provider */}
                     <div>

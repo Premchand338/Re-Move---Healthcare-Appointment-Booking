@@ -112,9 +112,6 @@ async function request<T>(
   const cleanPath = path.startsWith('/') ? path : `/${path}`
   const fullUrl = `${BASE_URL}${cleanPath}`
   
-  // 🔍 DEBUG: This will show you EXACTLY what URL is being called in the browser console
-  console.log('🌐 API Request to:', fullUrl)
-
   const res = await fetch(fullUrl, {
     headers: {
       'Content-Type': 'application/json',
@@ -127,11 +124,12 @@ async function request<T>(
   const contentType = res.headers.get('content-type')
   if (!contentType || !contentType.includes('application/json')) {
     const text = await res.text()
-    console.error('❌ Expected JSON but got HTML/Text:', text.substring(0, 300))
-    throw new Error(`API returned non-JSON (likely a 404 HTML page). Check the URL above. Is it hitting Vercel instead of Railway?`)
+    console.error(`Expected JSON from ${fullUrl} but got:`, text.substring(0, 300))
+    throw new Error('The booking service is not reachable right now. Please try again later or call the clinic.')
   }
 
-  if (res.status === 401) {
+  // A wrong password on /auth/* is a 401 too: show its message instead of bouncing to /login.
+  if (res.status === 401 && !cleanPath.startsWith('/auth/')) {
     localStorage.removeItem('token')
     localStorage.removeItem('role')
     window.location.href = '/login'

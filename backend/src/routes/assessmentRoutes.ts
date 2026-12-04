@@ -1,8 +1,9 @@
-import { Router, Request } from 'express'
+import { Router } from 'express'
 import { pool } from '../db'
 import { requireAuth, requireRole, AuthRequest } from '../middleware/auth'
 import { validate } from '../middleware/validate'
 import { httpError, scopeOf } from '../middleware/access'
+import { addDays, BOOKING_WINDOW_DAYS, istToUtcIso, parseSlot, todayIST } from '../utils/slot'
 import { assessmentBookingSchema, assessmentCreateSchema } from '../shared/validationSchemas'
 
 const router = Router()
@@ -12,41 +13,6 @@ const assessmentColumns = `
   body_part AS "bodyPart", triggers, sensation, duration,
   goals, care_preference AS "carePreference", created_at AS "createdAt"
 `
-
-// Helper to convert time slot string to ISO timestamp for tomorrow
-function convertSlotToTimestamp(slot: string): string {
-  const now = new Date()
-  const tomorrow = new Date(now)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  tomorrow.setHours(0, 0, 0, 0)
-
-  // Parse slot like "6:30 PM" or "9:00 AM"
-  const timeMatch = slot.match(/(\d+):(\d+)\s*(AM|PM)/i)
-  if (!timeMatch) {
-    return tomorrow.toISOString()
-  }
-
-  const hoursStr = timeMatch[1]
-  const minutesStr = timeMatch[2]
-  const ampm = timeMatch[3]
-
-  if (!hoursStr || !minutesStr || !ampm) {
-    return tomorrow.toISOString()
-  }
-
-  let hours = parseInt(hoursStr, 10)
-  const minutes = parseInt(minutesStr, 10)
-  const ampmUpper = ampm.toUpperCase()
-
-  if (ampmUpper === 'PM' && hours !== 12) {
-    hours += 12
-  } else if (ampmUpper === 'AM' && hours === 12) {
-    hours = 0
-  }
-
-  tomorrow.setHours(hours, minutes, 0, 0)
-  return tomorrow.toISOString()
-}
 
 // POST /assessments - Create standalone assessment
 /** Admin: any assessment. Patient: only their own. Anything else looks like "not found". */
@@ -79,286 +45,84 @@ router.post('/', requireAuth, requireRole('patient', 'admin'), validate(assessme
   } catch (error) { next(error) }
 })
 
-// POST /assessments/submit-with-booking - Combined assessment + appointment booking
-// router.post('/submit-with-booking', requireAuth, requireRole('patient', 'admin'), async (req: Request, res, next) => {
-//   const client = await pool.connect()
-//   try {
-//     const {
-//       bodyPart,
-//       painDuration,
-//       painScale,
-//       aggravatingFactor,
-//       primaryGoal,
-//       notes,
-//       therapistId,
-//       appointmentSlot
-//     } = req.body
-
-//     // Get patient ID from auth token
-//     const userId = (req as AuthRequest).user?.userId
-
-//     if (!userId) {
-//       return res.status(401).json({
-//         success: false,
-//         error: { code: 'UNAUTHORIZED', message: 'User not authenticated' }
-//       })
-//     }
-
-//     if (!bodyPart || !therapistId || !appointmentSlot) {
-//       return res.status(400).json({
-//         success: false,
-//         error: { code: 'VALIDATION_ERROR', message: 'Missing required fields: bodyPart, therapistId, or appointmentSlot' }
-//       })
-//     }
-
-//     await client.query('BEGIN')
-
-//     // 1. Create assessment record
-//     const assessmentResult = await client.query(
-//       `INSERT INTO assessments (patient_id, body_part, triggers, sensation, duration, goals, care_preference)
-//        VALUES ($1, $2, $3, $4, $5, $6, $7)
-//        RETURNING assessment_id`,
-//       [
-//         userId,
-//         bodyPart,
-//         JSON.stringify([aggravatingFactor]),
-//         `Pain ${painScale}/10`,
-//         painDuration,
-//         JSON.stringify([primaryGoal]),
-//         'Insurance'
-//       ]
-//     )
-
-//     // 2. Convert time slot to ISO timestamp
-//     const appointmentAt = convertSlotToTimestamp(appointmentSlot)
-
-//     // 3. Get default service ID (initial consultation)
-//     const serviceResult = await client.query(
-//       `SELECT service_id FROM services WHERE active = true AND name ILIKE '%consultation%' LIMIT 1`
-//     )
-//     const serviceId = serviceResult.rows[0]?.service_id || 1
-
-//     // 4. Verify therapist exists and is active
-//     const therapistCheck = await client.query(
-//       `SELECT therapist_id FROM therapists WHERE therapist_id = $1 AND active = true`,
-//       [therapistId]
-//     )
-//     if (!therapistCheck.rows[0]) {
-//       await client.query('ROLLBACK')
-//       return res.status(404).json({
-//         success: false,
-//         error: { code: 'THERAPIST_NOT_FOUND', message: 'Selected therapist is not available' }
-//       })
-//     }
-
-//     // 5. Check for slot conflicts
-//     const durationResult = await client.query<{ duration_minutes: number }>(
-//       `SELECT duration_minutes FROM services WHERE service_id = $1`,
-//       [serviceId]
-//     )
-//     const durationMinutes = durationResult.rows[0]?.duration_minutes || 45
-
-//     const conflictCheck = await client.query(
-//       `SELECT a.appointment_id
-//        FROM appointments a
-//        JOIN services s ON s.service_id = a.service_id
-//        WHERE a.therapist_id = $1
-//          AND a.status = 'booked'
-//          AND a.appointment_at < $2::timestamptz + ($3::int * INTERVAL '1 minute')
-//          AND a.appointment_at + (s.duration_minutes * INTERVAL '1 minute') > $2::timestamptz
-//        LIMIT 1`,
-//       [therapistId, appointmentAt, durationMinutes]
-//     )
-
-//     if (conflictCheck.rows[0]) {
-//       await client.query('ROLLBACK')
-//       return res.status(409).json({
-//         success: false,
-//         error: { code: 'SLOT_CONFLICT', message: 'This time slot is no longer available. Please select another.' }
-//       })
-//     }
-
-//     // 6. Create appointment
-//     const appointmentResult = await client.query(
-//       `INSERT INTO appointments (patient_id, therapist_id, service_id, appointment_at, patient_note)
-//        VALUES ($1, $2, $3, $4, $5)
-//        RETURNING appointment_id, appointment_at`,
-//       [userId, therapistId, serviceId, appointmentAt, notes || null]
-//     )
-
-//     await client.query('COMMIT')
-
-//     res.status(201).json({
-//       success: true,
-//       data: {
-//         assessmentId: assessmentResult.rows[0].assessment_id,
-//         appointmentId: appointmentResult.rows[0].appointment_id,
-//         appointmentAt: appointmentResult.rows[0].appointment_at
-//       }
-//     })
-//   } catch (error) {
-//     await client.query('ROLLBACK')
-//     next(error)
-//   } finally {
-//     client.release()
-//   }
-// })
-
-// POST /assessments/submit-with-booking
-router.post('/submit-with-booking', requireAuth, requireRole('patient', 'admin'), validate(assessmentBookingSchema), async (req: Request, res, next) => {
+// POST /assessments/submit-with-booking — a patient's assessment and first appointment in one transaction.
+router.post('/submit-with-booking', requireAuth, requireRole('patient'), validate(assessmentBookingSchema), async (req: AuthRequest, res, next) => {
   const client = await pool.connect()
   try {
-    const {
-      bodyPart,
-      painDuration,
-      painScale,
-      aggravatingFactor,
-      primaryGoal,
-      notes,
-      therapistId,
-      appointmentSlot
-    } = req.body
+    const { bodyPart, painDuration, painScale, aggravatingFactor, primaryGoal, notes, therapistId, appointmentSlot, appointmentDate, fullName, phone } = req.body
+    const userId = req.user!.userId
 
-    // Get patient ID from auth token
-    const userId = (req as AuthRequest).user?.userId
-    
-    // FIX 1: Check if userId exists
-    if (!userId) {
-      return res.status(401).json({
-        success: false,
-        error: { code: 'UNAUTHORIZED', message: 'User not authenticated' }
-      })
-    }
+    // 1. When: an India date + slot, stored as UTC. Default (older clients) is tomorrow in India.
+    const today = todayIST()
+    const date = appointmentDate ?? addDays(today, 1)
+    if (date <= today || date > addDays(today, BOOKING_WINDOW_DAYS)) throw httpError(400, 'INVALID_DATE', `Choose a date between tomorrow and ${BOOKING_WINDOW_DAYS} days from now`)
+    const appointmentAt = istToUtcIso(date, appointmentSlot)
+    if (!appointmentAt) throw httpError(400, 'INVALID_SLOT', 'Choose a valid time')
 
     await client.query('BEGIN')
-    
-    // FIX 2: Find or create patient record linked to this user
-    let patientRecord = await client.query(
-      'SELECT patient_id FROM patients WHERE user_id = $1',
-      [userId]
+
+    // 2. Therapist: active, locked so two bookings for the same therapist cannot interleave.
+    const therapist = await client.query<{ available_slots: string[] | null }>('SELECT available_slots FROM therapists WHERE therapist_id = $1 AND active = true FOR UPDATE', [therapistId])
+    if (!therapist.rows[0]) throw httpError(404, 'THERAPIST_NOT_FOUND', 'Selected therapist is not available')
+    const offered = therapist.rows[0].available_slots ?? []
+    if (offered.length && !offered.some((s) => parseSlot(s) === parseSlot(appointmentSlot))) throw httpError(400, 'INVALID_SLOT', 'This therapist does not offer that time')
+
+    // 3. Service: the consultation, else any active service. Never guess an id.
+    const service = await client.query<{ service_id: string; duration_minutes: number }>(
+      `SELECT service_id, duration_minutes FROM services WHERE active = true ORDER BY (name ILIKE '%consultation%') DESC, service_id LIMIT 1`,
     )
-    
-    let actualPatientId: string
-    
-    if (patientRecord.rows.length === 0) {
-      // Create patient record if doesn't exist
-      const userResult = await client.query(
-        'SELECT email FROM users WHERE user_id = $1',
-        [userId]
-      )
-      
-      if (userResult.rows.length === 0) {
-        await client.query('ROLLBACK')
-        return res.status(404).json({
-          success: false,
-          error: { code: 'USER_NOT_FOUND', message: 'User not found in database' }
-        })
-      }
-      
-      const userEmail = userResult.rows[0].email
-      const newPatient = await client.query(
-        `INSERT INTO patients (full_name, email, user_id, phone, active) 
-         VALUES ($1, $2, $3, $4, true) 
-         RETURNING patient_id`,
-        [userEmail.split('@')[0], userEmail, userId, '']
-      )
-      
-      actualPatientId = newPatient.rows[0].patient_id
-    } else {
-      actualPatientId = patientRecord.rows[0].patient_id
+    if (!service.rows[0]) throw httpError(409, 'NO_SERVICE', 'Online booking is not open yet. Please call the clinic.')
+    const { service_id: serviceId, duration_minutes: durationMinutes } = service.rows[0]
+
+    // 4. Patient profile linked to this login: reuse it, or create it from the name and phone given.
+    let patientId = (await client.query<{ patient_id: string }>('SELECT patient_id FROM patients WHERE user_id = $1 AND active = true ORDER BY patient_id LIMIT 1', [userId])).rows[0]?.patient_id
+    if (!patientId) {
+      if (!fullName || !phone) throw httpError(409, 'PROFILE_REQUIRED', 'Add your name and mobile number to book')
+      const email = (await client.query<{ email: string }>('SELECT email FROM users WHERE user_id = $1', [userId])).rows[0]?.email ?? null
+      const taken = await client.query('SELECT 1 FROM patients WHERE phone = $1', [phone])
+      if (taken.rows[0]) throw httpError(409, 'PHONE_TAKEN', 'This mobile number is already registered. Log in with that account or call the clinic.')
+      patientId = (await client.query<{ patient_id: string }>(
+        `INSERT INTO patients (full_name, email, user_id, phone, active) VALUES ($1, $2, $3, $4, true) RETURNING patient_id`,
+        [fullName, email, userId, phone],
+      )).rows[0]!.patient_id
     }
 
-    // FIX 3: Map frontend fields to backend schema correctly
-    const assessmentResult = await client.query(
-      `INSERT INTO assessments (patient_id, body_part, triggers, sensation, duration, goals, care_preference)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING assessment_id`,
-       [
-    userId,
-    bodyPart,
-    [aggravatingFactor], // FIX: JSON.stringify hata do, sirf array pass karo
-    `Pain ${painScale}/10`,
-    painDuration,
-    [primaryGoal],       // FIX: JSON.stringify hata do
-    'Insurance'
-  ]
-    )
-
-    // 2. Convert time slot to ISO timestamp
-    const appointmentAt = convertSlotToTimestamp(appointmentSlot)
-
-    // 3. Get default service ID (initial consultation)
-    const serviceResult = await client.query(
-      `SELECT service_id FROM services WHERE active = true AND name ILIKE '%consultation%' LIMIT 1`
-    )
-    const serviceId = serviceResult.rows[0]?.service_id || 1
-
-    // 4. Verify therapist exists and is active
-    const therapistCheck = await client.query(
-      `SELECT therapist_id FROM therapists WHERE therapist_id = $1 AND active = true FOR UPDATE`,
-      [therapistId]
-    )
-    
-    if (!therapistCheck.rows[0]) {
-      await client.query('ROLLBACK')
-      return res.status(404).json({
-        success: false,
-        error: { code: 'THERAPIST_NOT_FOUND', message: 'Selected therapist is not available' }
-      })
-    }
-
-    // 5. Check for slot conflicts
-    const durationResult = await client.query<{ duration_minutes: number }>(
-      `SELECT duration_minutes FROM services WHERE service_id = $1`,
-      [serviceId]
-    )
-    const durationMinutes = durationResult.rows[0]?.duration_minutes || 45
-    
-    const conflictCheck = await client.query(
-      `SELECT a.appointment_id
-       FROM appointments a
-       JOIN services s ON s.service_id = a.service_id
-       WHERE a.therapist_id = $1
-         AND a.status = 'booked'
+    // 5. Slot still free for the whole visit.
+    const conflict = await client.query(
+      `SELECT 1 FROM appointments a JOIN services s ON s.service_id = a.service_id
+       WHERE a.therapist_id = $1 AND a.status = 'booked'
          AND a.appointment_at < $2::timestamptz + ($3::int * INTERVAL '1 minute')
          AND a.appointment_at + (s.duration_minutes * INTERVAL '1 minute') > $2::timestamptz
        LIMIT 1`,
-      [therapistId, appointmentAt, durationMinutes]
+      [therapistId, appointmentAt, durationMinutes],
     )
-    
-    if (conflictCheck.rows[0]) {
-      await client.query('ROLLBACK')
-      return res.status(409).json({
-        success: false,
-        error: { code: 'SLOT_CONFLICT', message: 'This time slot is no longer available. Please select another.' }
-      })
-    }
+    if (conflict.rows[0]) throw httpError(409, 'SLOT_CONFLICT', 'This time slot is no longer available. Please select another.')
 
-    // 6. Create appointment
-    const appointmentResult = await client.query(
+    // 6. Assessment belongs to the patient record (not the login id).
+    const assessment = await client.query<{ assessment_id: string }>(
+      `INSERT INTO assessments (patient_id, body_part, triggers, sensation, duration, goals, care_preference)
+       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING assessment_id`,
+      [patientId, bodyPart, [aggravatingFactor], `Pain ${painScale}/10`, painDuration, [primaryGoal], 'Insurance'],
+    )
+    const appointment = await client.query<{ appointment_id: string; appointment_at: string }>(
       `INSERT INTO appointments (patient_id, therapist_id, service_id, appointment_at, patient_note)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING appointment_id, appointment_at`,
-      [actualPatientId, therapistId, serviceId, appointmentAt, notes || null]
+       VALUES ($1, $2, $3, $4, $5) RETURNING appointment_id, appointment_at`,
+      [patientId, therapistId, serviceId, appointmentAt, notes ?? null],
     )
-
     await client.query('COMMIT')
-
     res.status(201).json({
       success: true,
-      data: {
-        assessmentId: assessmentResult.rows[0].assessment_id,
-        appointmentId: appointmentResult.rows[0].appointment_id,
-        appointmentAt: appointmentResult.rows[0].appointment_at
-      }
+      data: { assessmentId: assessment.rows[0]!.assessment_id, appointmentId: appointment.rows[0]!.appointment_id, appointmentAt: appointment.rows[0]!.appointment_at },
     })
   } catch (error) {
-    await client.query('ROLLBACK')
+    await client.query('ROLLBACK').catch(() => {})
     next(error)
   } finally {
     client.release()
   }
 })
+
+
 router.get('/:id', requireAuth, async (req: AuthRequest, res, next) => {
   try {
     const id = await assertCanSeeAssessment(req, req.params.id)

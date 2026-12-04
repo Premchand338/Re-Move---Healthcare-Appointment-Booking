@@ -125,6 +125,8 @@ export const loginSchema = z.object({
 export const registerSchema = z.strictObject({
   email: z.string().trim().toLowerCase().email('Invalid email').max(254),
   password: z.string().min(8, 'Use at least 8 characters').max(128),
+  fullName: requiredText('Enter your name', 120).optional(),
+  phone: phoneSchema.optional(),
 })
 
 export const assessmentCreateSchema = z.object({
@@ -145,7 +147,12 @@ export const assessmentBookingSchema = z.object({
   primaryGoal: requiredText('Required', 255),
   notes: optionalText,
   therapistId: z.coerce.number().int().positive(),
-  appointmentSlot: requiredText('Required', 64),
+  appointmentSlot: requiredText('Choose a time', 64),
+  /** India date of the visit (YYYY-MM-DD). Older clients omit it and get tomorrow. */
+  appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Choose a date').optional(),
+  /** Used to create the patient profile on a first booking. */
+  fullName: requiredText('Enter your name', 120).optional(),
+  phone: phoneSchema.optional(),
 })
 
 export type TherapistFormValues = z.infer<typeof therapistFormSchema>
