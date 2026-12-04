@@ -18,7 +18,7 @@ export const ClinicalEvidenceModal: React.FC<ClinicalEvidenceModalProps> = ({ mo
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
             <span className="font-clinical-mono text-xs uppercase tracking-wider text-neutral-600 font-bold">
-              Kinetic Literature & Clinical Practice Guidelines
+              Clinical practice guidelines · reading list
             </span>
           </div>
 
@@ -128,7 +128,7 @@ export const ClinicalEvidenceModal: React.FC<ClinicalEvidenceModalProps> = ({ mo
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-neutral-200 bg-neutral-50 flex items-center justify-between text-xs font-clinical-mono">
-          <span className="text-neutral-500">Kinetic Evidence Library v4.2</span>
+          <span className="text-neutral-500">Summaries for this demo · not medical advice</span>
           <button
             onClick={onClose}
             className="px-5 py-2.5 bg-[#181816] hover:bg-[#2A2A26] text-[#F9F8F5] font-bold rounded-xl uppercase tracking-wider text-xs transition-colors cursor-pointer border border-[#C59E5F] hover:border-[#DFBA73] shadow-2xs"

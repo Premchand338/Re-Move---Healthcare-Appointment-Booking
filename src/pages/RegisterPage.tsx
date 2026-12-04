@@ -45,7 +45,7 @@ export const RegisterPage: React.FC = () => {
             <UserRound size={24} />
           </div>
           <div>
-            <span className="font-clinical-mono text-[11px] uppercase tracking-[0.24em] text-[#7A766E]">Kinetic Care</span>
+            <span className="font-clinical-mono text-[11px] uppercase tracking-[0.24em] text-[#7A766E]">Re-Move</span>
             <h1 className="font-editorial-serif text-3xl font-bold text-[#181816]">Create Account</h1>
           </div>
         </div>

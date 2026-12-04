@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { api } from '../lib/api';
 import type { Therapist } from '../types/therapist';
+import { shownRating } from '../lib/rating';
 
 type StickyBookingBarProps = {
   onQuickBook: (specialist: Therapist, slot: string) => void;
@@ -25,7 +26,8 @@ export function StickyBookingBar({ onQuickBook }: StickyBookingBarProps) {
 
   if (!therapist || dismissed) return null;
 
-  const firstSlot = therapist.availableSlots?.[0] ?? '6:30 PM';
+  const firstSlot = therapist.availableSlots?.[0] ?? '';
+  const rating = shownRating(therapist);
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 sm:inset-x-auto sm:right-6 sm:bottom-6">
@@ -34,7 +36,7 @@ export function StickyBookingBar({ onQuickBook }: StickyBookingBarProps) {
         <div className="min-w-0">
           <p className="text-sm font-editorial-serif truncate">{therapist.fullName}</p>
           <p className="text-[11px] font-clinical-mono text-[#F7F4EE]/80">
-            {therapist.rating ? `★ ${therapist.rating}` : 'Available'} · Next: {firstSlot}
+            {rating ? `★ ${rating} · ` : ''}{firstSlot ? `Times from ${firstSlot}` : 'Book online'}
           </p>
         </div>
         <button
@@ -57,7 +59,7 @@ export function StickyBookingBar({ onQuickBook }: StickyBookingBarProps) {
             {therapist.fullName}
           </p>
           <p className="text-[11px] font-clinical-mono text-neutral-500">
-            {therapist.rating ? `★ ${therapist.rating}` : 'Available'}
+            {rating ? `★ ${rating}` : therapist.specialization}
             {therapist.pricePerSession ? ` · ₹${therapist.pricePerSession}` : ''}
           </p>
           <p className="text-[11px] font-clinical-mono text-[#9B6A3D]">Next slot: {firstSlot}</p>

@@ -50,7 +50,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
       titleEN: 'Hands-On Active Care',
       titleHI: 'स्पष्ट वैज्ञानिक उपचार: कोई दिखावा या खानापूर्ति नहीं',
       meaningEN:
-        'Conventional clinics overwhelm patients with passive machines, ultrasound wands, and confusing jargon. We focus exclusively on active doctoral manual care and progressive load training.',
+        'Instead of leaving you on a heat pad or machine, your physiotherapist works hands-on with you and teaches exercises you can continue at home.',
       meaningHI:
         'पारंपरिक क्लीनिकों में मरीजों को हीटिंग पैड लगाकर छोड़ दिया जाता है। हम केवल वरिष्ठ डॉक्टर द्वारा निर्देशित 1-on-1 मैनुअल थेरेपी और वैज्ञानिक अभ्यासों पर केंद्रित रहते हैं।',
       metricEN: 'No passive machines or temporary fixes',
@@ -69,13 +69,13 @@ export const AboutUs: React.FC<AboutUsProps> = ({
     },
     {
       num: '04',
-      titleEN: 'Doctoral Specialist Oversight ',
+      titleEN: 'Qualified Physiotherapists',
       titleHI: 'वरिष्ठ डॉक्टरों की प्रत्यक्ष देखरेख और अनुभव',
       meaningEN:
-        'Clinical excellence requires neither flash nor hype. Our doctoral specialists practice quiet, deeply honed manual mobilization, letting patient outcomes speak through restored mobility.',
+        'Every session is with a qualified physiotherapist who examines you, explains the problem in plain words, and adjusts the plan as you improve.',
       meaningHI:
         'हमारा क्लिनिकल स्टाफ उच्च योग्यता प्राप्त फिजियोथेरेपिस्टों से युक्त है जो शांति और धैर्य के साथ हर मरीज की समस्या की जड़ तक जाकर उसका समाधान करते हैं।',
-      metricEN: '100% board-certified physical therapists',
+      metricEN: 'Treated by a qualified physiotherapist',
       metricHI: '१००% डॉक्टर-निर्देशित उपचार'
     },
     {
@@ -83,9 +83,9 @@ export const AboutUs: React.FC<AboutUsProps> = ({
       titleEN: 'Private Treatment Suites',
       titleHI: 'शांत और आरामदायक क्लिनिकल वातावरण',
       meaningEN:
-        'We reject chaotic, sterile, noisy hospital corridors. Kinetic clinics in Mumbai, Thane, and Bhiwandi offer quiet, private treatment suites with acoustic calm and focused attention.',
+        'No crowded halls. Treatment happens in a quiet, private room with one physiotherapist focused on you.',
       meaningHI:
-        'अस्पताल के शोर-शराबे और तनाव से दूर, हमारे मुंबई, ठाणे और भिवंडी के केंद्र शांतिपूर्ण, निजी और आरामदायक वातावरण प्रदान करते हैं।',
+        'अस्पताल के शोर-शराबे से दूर, इलाज एक शांत और निजी कमरे में होता है।',
       metricEN: '1-on-1 Suites',
       metricHI: 'निजी उपचार केबिन'
     },
@@ -102,43 +102,12 @@ export const AboutUs: React.FC<AboutUsProps> = ({
     }
   ];
 
+  // How booking actually works in this app. (Replaces an invented company history: branches, years, patient counts.)
   const milestones = [
-    {
-      year: '2019',
-      titleEN: 'Bandra West & BKC Movement Lab',
-      titleHI: 'बांद्रा वेस्ट व बीकेसी फ्लैगशिप क्लिनिक',
-      descriptionEN:
-        'Established our first comprehensive movement and biomechanics center in Bandra West, introducing doctoral direct-access physical therapy with zero referral delays.',
-      descriptionHI:
-        'बांद्रा वेस्ट में आधुनिक मूवमेंट व बायोमैकेनिक्स लैब की शुरुआत, बिना किसी रेफरल के सीधे डॉक्टर परामर्श की सुविधा।'
-    },
-    {
-      year: '2021',
-      titleEN: 'Thane West Center (Ghodbunder Road)',
-      titleHI: 'ठाणे वेस्ट मूवमेंट सेंटर (घोडबंदर रोड)',
-      descriptionEN:
-        'Opened a dedicated orthopedic and sports injury center at Viviana Galleria, serving families and professionals across Thane, Mulund, and surrounding corridors.',
-      descriptionHI:
-        'विवियाना गैलेरिया घोडबंदर रोड पर हड्डी व स्पोर्ट्स इंजरी क्लिनिक की स्थापना, ठाणे और मुलुंड के निवासियों के लिए सुलभ।'
-    },
-    {
-      year: '2023',
-      titleEN: 'Bhiwandi Comprehensive Hub (Anjurphata)',
-      titleHI: 'भिवंडी कॉम्प्रिहेंसिव रिहैब हब (अंजुरफाटा)',
-      descriptionEN:
-        'Launched our expansive rehabilitation hub near Anjurphata Junction, providing affordable, world-class physical therapy and direct cashless TPA processing.',
-      descriptionHI:
-        'अंजुरफाटा जंक्शन के पास विशाल पुनर्वास केंद्र का शुभारंभ, जहां विश्वस्तरीय फिजियोथेरेपी व कैशलेस टीपीए डेस्क उपलब्ध है।'
-    },
-    {
-      year: 'Present',
-      titleEN: 'Connected Network Across Mumbai Region',
-      titleHI: 'मुंबई, ठाणे व भिवंडी में अग्रणी नेटवर्क',
-      descriptionEN:
-        'Treating over 3,400 active patients annually across Mumbai, Thane, and Bhiwandi with direct cashless approval across Star Health, HDFC ERGO, ICICI Lombard, and Care.',
-      descriptionHI:
-        'मुंबई, ठाणे और भिवंडी में प्रतिवर्ष ३,४०० से अधिक मरीजों का सफल उपचार और स्टार हेल्थ, एचडीएफसी अर्गो आदि से कैशलेस टीपीए सुविधा।'
-    }
+    { year: '01', titleEN: 'Tell us where it hurts', titleHI: 'बताइए दर्द कहां है', descriptionEN: 'Answer four short questions about the area, how long it has hurt and what makes it worse.', descriptionHI: 'चार छोटे सवाल: दर्द कहां है, कब से है और किस काम से बढ़ता है।' },
+    { year: '02', titleEN: 'Pick a physiotherapist and time', titleHI: 'फिजियोथेरेपिस्ट और समय चुनें', descriptionEN: 'See who treats your problem, then choose a date and a time that suits you.', descriptionHI: 'आपकी समस्या का इलाज करने वाले फिजियोथेरेपिस्ट और अपनी सुविधा का दिन व समय चुनें।' },
+    { year: '03', titleEN: 'Get your booking reference', titleHI: 'बुकिंग नंबर पाएं', descriptionEN: 'Your appointment is saved straight away with a reference number. The clinic may call to confirm.', descriptionHI: 'अपॉइंटमेंट तुरंत सेव होता है और आपको एक बुकिंग नंबर मिलता है।' },
+    { year: '04', titleEN: 'Come in for 1-on-1 care', titleHI: '1-on-1 इलाज के लिए आएं', descriptionEN: 'One physiotherapist works with you for the whole session, hands-on and with guided exercise.', descriptionHI: 'पूरे सेशन में एक ही फिजियोथेरेपिस्ट आपके साथ रहते हैं।' },
   ];
 
   return (
@@ -157,7 +126,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
           </button>
           <span>/</span>
           <span className="text-[#181816] font-bold">
-            {language === 'HI' ? 'हमारे बारे में · क्लिनिकल दृष्टिकोण' : 'ABOUT KINETIC · CLINICAL CARE PHILOSOPHY'}
+            {language === 'HI' ? 'हमारे बारे में · क्लिनिकल दृष्टिकोण' : 'ABOUT RE-MOVE · HOW WE CARE'}
           </span>
         </div>
 
@@ -190,7 +159,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                 onClick={onStartAssessment}
                 className="ui-btn ui-btn-primary"
               >
-                <span>{t('Book a Session')}</span>
+                <span>{t('bookSession')}</span>
                 <ArrowRight size={13} />
               </button>
 
@@ -198,7 +167,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                 onClick={onNavigateContact}
                 className="ui-btn ui-btn-secondary"
               >
-                <span>{language === 'HI' ? 'क्लिनिक केंद्र देखें' : 'Explore Mumbai Clinics'}</span>
+                <span>{language === 'HI' ? 'संपर्क करें' : 'Contact us'}</span>
                 <Compass size={14} />
               </button>
             </div>
@@ -212,7 +181,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
               <div className="relative aspect-4/3 rounded-2xl overflow-hidden">
                 <img
                   src={labSpaceImg}
-                  alt="Kinetic Movement Lab architectural interior with calm natural light"
+                  alt="A calm, private physiotherapy treatment room (illustration)"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
@@ -220,13 +189,13 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                 {/* Floating Architectural Annotation Tag */}
                 <div className="absolute bottom-3 left-3 bg-[#1F1F1F]/95 backdrop-blur-md text-[#F7F4EE] px-3 py-1.5 rounded-xl border border-white/20 text-[11px] font-clinical-mono flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#1F4E45] animate-pulse" />
-                  <span>Bandra West &amp; BKC Movement Lab</span>
+                  <span>Illustration · demo clinic</span>
                 </div>
               </div>
 
               <div className="p-4 flex items-center justify-between text-xs font-clinical-mono text-[#7A766E]">
-                <span>Acoustic Calm &amp; Ample Natural Light</span>
-                <span className="text-[#181816] font-bold">Mumbai · Thane · Bhiwandi</span>
+                <span>Calm, private treatment rooms</span>
+                <span className="text-[#181816] font-bold">Concept demo</span>
               </div>
             </div>
           </div>
@@ -347,10 +316,10 @@ export const AboutUs: React.FC<AboutUsProps> = ({
           <div className="max-w-2xl mb-12">
             <div className="flex items-center gap-2 text-xs font-clinical-mono uppercase tracking-[0.2em] text-[#181816] mb-2 font-bold">
               <MapPin size={13} className="text-[#181816]" />
-              <span>{language === 'HI' ? 'हमारा सफर' : 'Our Clinical Journey'}</span>
+              <span>{language === 'HI' ? 'यह कैसे काम करता है' : 'How it works'}</span>
             </div>
             <h2 className="font-editorial-serif text-3xl sm:text-4xl text-[#181816] font-normal">
-              {language === 'HI' ? 'मुंबई, ठाणे और भिवंडी में उत्कृष्टता' : 'Expanding Care Across Mumbai, Thane & Bhiwandi'}
+              {language === 'HI' ? 'दर्द से पहले सेशन तक, 4 आसान कदम' : 'From pain to your first session in 4 steps'}
             </h2>
           </div>
 
@@ -372,7 +341,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-[#E8E3CE] text-[11px] font-clinical-mono text-[#7A766E] flex items-center justify-between">
-                  <span>Direct Access</span>
+                  <span>Step {m.year}</span>
                   <CheckCircle2 size={13} className="text-emerald-600" />
                 </div>
               </div>
@@ -387,8 +356,8 @@ export const AboutUs: React.FC<AboutUsProps> = ({
               </h3>
               <p className="font-editorial-sans text-sm text-neutral-300 max-w-xl">
                 {language === 'HI'
-                  ? 'हमारे बांद्रा वेस्ट, ठाणे या भिवंडी क्लिनिक में परामर्श बुक करें। कैशलेस टीपीए सुविधा उपलब्ध।'
-                  : 'Book a comprehensive consultation at Bandra West, Thane, or Bhiwandi. Instant cashless TPA approval.'}
+                  ? 'ऑनलाइन परामर्श बुक करें और अपनी सुविधा का दिन व समय चुनें।'
+                  : 'Book a consultation online and choose a date and time that suits you.'}
               </p>
             </div>
 

@@ -48,7 +48,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           {sidebarOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
         <span className="font-editorial-serif text-lg font-bold text-[#181816] tracking-widest">
-          KINETIC
+          RE-MOVE
         </span>
       </div>
 
@@ -68,7 +68,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
        <div className="px-6 py-5 border-b border-[#E5E1D8] flex items-center justify-between">
           <div>
             <span className="font-editorial-serif text-xl font-bold text-[#181816] tracking-widest">
-              KINETIC
+              RE-MOVE
             </span>
             <p className="text-[10px] font-clinical-mono uppercase tracking-wider text-[#7A766E] mt-0.5">
               Admin Panel

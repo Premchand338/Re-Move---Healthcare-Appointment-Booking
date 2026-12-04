@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom'; // ✅ Added useNavigate
+import { useLanguage } from '../context/LanguageContext';
 import { Globe, ArrowRight, Menu, X, ShieldCheck, CheckCircle2, Sparkles, Clock, MapPin, LogOut } from 'lucide-react';
 
 interface HeaderProps {
@@ -20,7 +21,7 @@ export const Header: React.FC<HeaderProps> = ({
   onLogout 
 }) => {
   const navigate = useNavigate(); // ✅ Initialize navigate
-  const [currentLang, setCurrentLang] = useState<'EN' | 'HI'>('EN');
+  const { language: currentLang, setLanguage: setCurrentLang } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showLogoutMenu, setShowLogoutMenu] = useState(false);
   const [activeNav, setActiveNav] = useState<string>('kinetic-manifesto');
@@ -64,11 +65,11 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex flex-col">
             <div className="flex items-baseline gap-1.5">
               <span className="font-editorial-serif text-2xl font-bold tracking-[0.18em] text-[#181816] group-hover:text-black transition-colors">
-                KINETIC
+                RE-MOVE
               </span>
             </div>
             <span className="font-clinical-mono text-[9px] uppercase tracking-[0.22em] text-[#7A766E] -mt-0.5 font-medium">
-              Physical Therapy &amp; Biomechanical Balance
+              Physiotherapy · book online
             </span>
           </div>
         </a>

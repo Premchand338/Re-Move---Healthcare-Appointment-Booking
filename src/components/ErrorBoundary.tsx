@@ -23,7 +23,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Kinetic Application Error Boundary caught:', error, errorInfo);
+    console.error('Re-Move error boundary caught:', error, errorInfo);
   }
 
   public render(): ReactNode {
@@ -32,10 +32,10 @@ export class ErrorBoundary extends React.Component<Props, State> {
         <div className="min-h-screen flex items-center justify-center bg-[#F7F4EE] p-6 text-center">
           <div className="max-w-md bg-white p-8 rounded-3xl border border-[#E3DED3] real-shadow-xl">
             <div className="w-12 h-12 rounded-2xl bg-[#1F4E45] border border-[#1F4E45] flex items-center justify-center font-editorial-serif font-bold text-xl text-white mx-auto mb-4">
-              K
+              R
             </div>
             <h2 className="font-editorial-serif text-2xl font-bold text-neutral-950 mb-2">
-              Kinetic Clinical Engine
+              Re-Move
             </h2>
             <p className="text-sm text-neutral-600 font-editorial-sans mb-6">
               A session refresh is required to initialize 3D biomechanical motion nodes.

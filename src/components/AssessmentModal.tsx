@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { JointId, AssessmentState } from '../types';
-import { CLINICAL_JOINTS, SPECIALISTS_DATA } from '../data/clinicalData';
+import { CLINICAL_JOINTS } from '../data/clinicalData';
 import { X, Check, ArrowRight, ArrowLeft, Shield, Calendar, Clock, Sparkles } from 'lucide-react';
 import type { Therapist } from '../types/therapist';
 import { api } from '../lib/api';
@@ -41,13 +41,13 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
     selectedJoint: initialJoint,
     painDuration: 'subacute',
     painScale: 5,
-    aggravatingFactor: 'Downhill walking / descending stairs',
-    primaryGoal: 'Return to running / painless physical activity',
+    aggravatingFactor: 'Going down stairs or slopes',
+    primaryGoal: 'Walk and move freely without pain',
     selectedSpecialistId: preselectedSpecialist?.id ?? '',
     selectedSlot: preselectedSlot,
     patientName: '',
     patientPhone: '',
-    insuranceProvider: 'HDFC ERGO / Star Health (Cashless)',
+    insuranceProvider: 'Pay at clinic',
     notes: ''
   });
 
@@ -105,21 +105,16 @@ const loadTherapists = async () => {
 
   if (!isOpen) return null;
 
-  const currentSpecialist = therapists.length > 0
-  ? therapists.find(t => String(t.id) === String(assessment.selectedSpecialistId)) ||
-    (preselectedSpecialist ? { ...preselectedSpecialist } as unknown as Therapist : null) ||
-    therapists[0]
-  : SPECIALISTS_DATA.find((s) => s.id === assessment.selectedSpecialistId) || SPECIALISTS_DATA[0];
+  // Only real therapists from the API. If there are none, step 4 says so instead of showing sample doctors.
+  const currentSpecialist: Therapist | null = therapists.length > 0
+    ? therapists.find(t => String(t.id) === String(assessment.selectedSpecialistId)) ??
+      (preselectedSpecialist ? ({ ...preselectedSpecialist } as Therapist) : null) ??
+      therapists[0] ?? null
+    : null;
 
-const specialistName =
-  'fullName' in currentSpecialist
-    ? currentSpecialist.fullName
-    : currentSpecialist.name;
-
-    const specialistPrice =
-  'pricePerSession' in currentSpecialist
-    ? currentSpecialist.pricePerSession
-    : currentSpecialist.consultationFee;
+  const specialistName = currentSpecialist?.fullName ?? '';
+  const specialistFee = Number(currentSpecialist?.pricePerSession ?? 0);
+  const specialistInitials = specialistName.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
 
 const activeJointData = CLINICAL_JOINTS[assessment.selectedJoint] || CLINICAL_JOINTS.knee;
 const stepLabels = ['Body area', 'Pain profile', 'Recovery goal', 'Specialist & time'];
@@ -222,7 +217,7 @@ const handleSubmit = async () => {
               <Sparkles size={17} />
             </span>
             <div className="min-w-0">
-              <div className="font-clinical-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F7F4EE]/65">Kinetic Care</div>
+              <div className="font-clinical-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F7F4EE]/65">Re-Move</div>
               <div className="truncate font-editorial-serif text-lg font-semibold text-white sm:text-xl">Assessment &amp; booking</div>
             </div>
           </div>
@@ -297,24 +292,19 @@ const handleSubmit = async () => {
                 </div>
                 <div className="flex justify-between border-b border-[#E3DED3] pb-2">
                   <span className="text-[#5A5750]">Treating Clinician:</span>
-                  <span className="font-bold text-[#1F1F1F]">{specialistName}{currentSpecialist.degrees ? ` (${currentSpecialist.degrees})` : ''}</span>
+                  <span className="font-bold text-[#1F1F1F]">{specialistName}{currentSpecialist?.degrees ? ` (${currentSpecialist.degrees})` : ''}</span>
                 </div>
                 <div className="flex justify-between border-b border-[#E3DED3] pb-2">
                   <span className="text-[#5A5750]">Appointment Time:</span>
                   <span className="font-bold text-[#1F1F1F]">{formatVisitDate(visitDate)} · {assessment.selectedSlot}</span>
                 </div>
-                {/* Removed - no backend support yet, see backend simplification plan */}
-                {/* <div className="flex justify-between">
-                  <span className="text-neutral-500">Estimated Co-pay:</span>
-                  <span className="font-black text-emerald-700 text-sm">₹{currentSpecialist.cashlessCopay} (Instant Cashless TPA)</span>
-                </div> */}
               </div>
 
               <button
                 onClick={resetAndClose}
                 className="ui-btn ui-btn-primary"
               >
-                Back to Kinetic Health
+                Done
               </button>
             </div>
           ) : (
@@ -331,10 +321,10 @@ const handleSubmit = async () => {
                 {assessment.step === 1 && (
                   <div>
                     <h4 className="mb-1 font-editorial-serif text-2xl font-bold text-[#1F1F1F]">
-                      Where is movement restricted or painful?
+                      Where does it hurt most?
                     </h4>
                     <p className="mb-5 font-editorial-sans text-xs text-[#5A5750]">
-                      Select the primary anatomical joint experiencing loading sensitivity.
+                      Pick the area that bothers you most.
                     </p>
 
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -370,7 +360,7 @@ const handleSubmit = async () => {
                     <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-[#8C3B2F]/20 bg-[#F4E8E4] p-4 text-xs text-[#5A5750]">
                       <Sparkles size={16} className="mt-0.5 shrink-0 text-[#8C3B2F]" />
                       <div>
-                        <strong className="font-bold text-[#1F1F1F]">Clinical Triage Rationale:</strong> Selecting {activeJointData.name} pairs you directly with board-certified physical therapists specializing in this movement kinetic chain.
+                        <strong className="font-bold text-[#1F1F1F]">Why we ask:</strong> choosing {activeJointData.name.toLowerCase()} helps us show physiotherapists who treat it. This is not a diagnosis; your physiotherapist will examine you at the visit.
                       </div>
                     </div>
                   </div>
@@ -380,22 +370,22 @@ const handleSubmit = async () => {
                 {assessment.step === 2 && (
                   <div>
                     <h4 className="mb-1 font-editorial-serif text-2xl font-bold text-[#1F1F1F]">
-                      Symptom chronicity & load tolerance
+                      How long, and how much, does it hurt?
                     </h4>
                     <p className="text-xs text-neutral-500 mb-5">
-                      How long has this been present, and what is your subjective rating under load?
+                      This helps your physiotherapist prepare for the first visit.
                     </p>
 
                     <div className="mb-6">
                       <label className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-2">
-                        Duration of Symptoms:
+                        How long has it hurt?
                       </label>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                         {[
-                          { id: 'acute', label: 'Acute (< 2 wks)' },
-                          { id: 'subacute', label: 'Subacute (2–12 wks)' },
-                          { id: 'chronic', label: 'Chronic (> 3 mos)' },
-                          { id: 'recurrent', label: 'Recurrent flare' }
+                          { id: 'acute', label: 'Less than 2 weeks' },
+                          { id: 'subacute', label: '2 to 12 weeks' },
+                          { id: 'chronic', label: 'More than 3 months' },
+                          { id: 'recurrent', label: 'Comes and goes' }
                         ].map((dur) => (
                           <button
                             key={dur.id}
@@ -415,7 +405,7 @@ const handleSubmit = async () => {
                     {/* Pain Scale Slider (0-10) */}
                       <div className="mb-6 rounded-2xl border border-[#E3DED3] bg-white p-4">
                       <div className="flex items-center justify-between text-xs font-clinical-mono mb-2">
-                        <span className="text-neutral-700 uppercase font-bold">Subjective Discomfort (0–10):</span>
+                        <span className="text-neutral-700 uppercase font-bold">Pain level (0–10):</span>
                         <span className="rounded-lg border border-[#E3DED3] bg-[#F7F4EE] px-3 py-0.5 text-base font-black text-[#1F1F1F]">
                           {assessment.painScale} / 10
                         </span>
@@ -429,27 +419,27 @@ const handleSubmit = async () => {
                         className="h-2 w-full cursor-pointer rounded-lg accent-[#8C3B2F]"
                       />
                       <div className="flex justify-between text-[10px] font-clinical-mono text-neutral-500 mt-1.5 font-bold">
-                        <span>1: Mild awareness</span>
-                        <span>5: Limits exercise</span>
-                        <span>10: Severe pain at rest</span>
+                        <span>1: Barely there</span>
+                        <span>5: Stops me exercising</span>
+                        <span>10: Severe, even at rest</span>
                       </div>
                     </div>
 
                     {/* Aggravating factors */}
                     <div>
                       <label className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-2">
-                        Primary Aggravating Movement:
+                        What makes it worse?
                       </label>
                       <select
                         value={assessment.aggravatingFactor}
                         onChange={(e) => setAssessment({ ...assessment, aggravatingFactor: e.target.value })}
                         className="w-full rounded-2xl border border-[#E3DED3] bg-white p-3 text-xs font-medium text-[#1F1F1F] transition-colors duration-150 hover:border-[#8C3B2F]/50 focus:border-[#8C3B2F] focus:outline-none cursor-pointer font-editorial-sans"
                       >
-                        <option value="Downhill walking / descending stairs">Downhill walking / descending stairs</option>
-                        <option value="Prolonged desk sitting (> 2 hours)">Prolonged desk sitting (&gt; 2 hours)</option>
-                        <option value="Overhead reaching / lifting weights">Overhead reaching / lifting weights</option>
-                        <option value="Running past 3km / impact deceleration">Running past 3km / impact deceleration</option>
-                        <option value="Sudden rotation / rotational sports swing">Sudden rotation / rotational sports swing</option>
+                        <option value="Going down stairs or slopes">Going down stairs or slopes</option>
+                        <option value="Sitting for long hours">Sitting for long hours</option>
+                        <option value="Lifting or reaching overhead">Lifting or reaching overhead</option>
+                        <option value="Running or jumping">Running or jumping</option>
+                        <option value="Twisting or sports swings">Twisting or sports swings</option>
                       </select>
                     </div>
                   </div>
@@ -462,16 +452,16 @@ const handleSubmit = async () => {
                       What does recovery mean to you?
                     </h4>
                     <p className="text-xs text-neutral-500 mb-5">
-                      We calibrate all objective test criteria toward your specific functional goals.
+                      Your physiotherapist plans treatment around this goal.
                     </p>
 
                     <div className="space-y-2.5 mb-6">
                       {[
-                        'Return to competitive running / marathon training',
-                        'Pain-free 8-hour desk posture without spinal ache',
-                        'Weightlifting & heavy axial loading (squats/deadlifts)',
-                        'Post-operative surgical clearance & ligament rehab',
-                        'General mobility, walking freedom & pain prevention'
+                        'Get back to running or sport',
+                        'Work at a desk without pain',
+                        'Lift weights or go to the gym',
+                        'Recover after surgery',
+                        'Walk and move freely without pain'
                       ].map((goalOption) => (
                         <button
                           key={goalOption}
@@ -490,7 +480,7 @@ const handleSubmit = async () => {
 
                     <div>
                       <label className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1.5">
-                        Specific Medical History or MRI Findings (Optional):
+                        Anything else we should know? (optional)
                       </label>
                       <textarea
                         rows={3}
@@ -507,43 +497,60 @@ const handleSubmit = async () => {
                 {assessment.step === 4 && (
                   <div>
                     <h4 className="font-editorial-serif text-2xl font-bold text-neutral-900 mb-1">
-                      Matched clinical faculty & time slot
+                      Choose your physiotherapist and time
                     </h4>
                     <p className="text-xs text-neutral-500 mb-5">
-                      Based on your {activeJointData.name} assessment, we matched you with our top physical therapist.
+                      For {activeJointData.name.toLowerCase()} pain. You can change the physiotherapist below.
                     </p>
 
-                    {/* Specialist Match Profile Card with Crisp Hover */}
-                    <div className="mb-5 flex items-center justify-between gap-4 rounded-2xl border border-[#E3DED3] bg-white p-4 transition-colors duration-150 hover:border-[#8C3B2F]/50">
+                    {!currentSpecialist ? (
+                      <p role="status" className="mb-5 rounded-2xl border border-[#E3DED3] bg-white p-4 text-sm text-[#5A5750]">
+                        {loadingTherapists ? 'Loading physiotherapists…' : 'No physiotherapist is open for online booking yet. Please use “Request a call back” on the home page.'}
+                      </p>
+                    ) : (
+                    <>
+                    {therapists.length > 1 && (
+                      <div className="mb-3">
+                        <label htmlFor="pick-therapist" className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1">Physiotherapist</label>
+                        <select
+                          id="pick-therapist"
+                          value={currentSpecialist.id}
+                          onChange={(e) => setAssessment({ ...assessment, selectedSpecialistId: e.target.value, selectedSlot: '' })}
+                          className="w-full cursor-pointer rounded-xl border border-[#E3DED3] bg-white p-2.5 text-xs font-medium text-[#1F1F1F] focus:border-[#8C3B2F] focus:outline-none"
+                        >
+                          {therapists.map((t) => <option key={t.id} value={t.id}>{t.fullName} · {t.specialization}</option>)}
+                        </select>
+                      </div>
+                    )}
+
+                    {/* Selected physiotherapist: only facts from their profile */}
+                    <div className="mb-5 flex items-center justify-between gap-4 rounded-2xl border border-[#E3DED3] bg-white p-4">
                       <div className="flex items-center gap-3">
-                        <img
-                          src={currentSpecialist.avatarUrl ?? undefined}
-                          alt={specialistName}
-                          referrerPolicy="no-referrer"
-                          className="h-14 w-14 rounded-2xl border border-[#E3DED3] object-cover shadow-sm"
-                        />
+                        {currentSpecialist.avatarUrl ? (
+                          <img
+                            src={currentSpecialist.avatarUrl}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            className="h-14 w-14 rounded-2xl border border-[#E3DED3] object-cover shadow-sm"
+                          />
+                        ) : (
+                          <span aria-hidden className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#E3DED3] bg-[#1F1F1F] font-editorial-serif text-base font-bold text-white">{specialistInitials}</span>
+                        )}
                         <div>
-                          <div className="text-[10px] font-clinical-mono font-bold uppercase text-[#1F4E45]">
-                            ★ {currentSpecialist.matchScore}% MATCH · VERIFIED
-                          </div>
                           <h5 className="font-editorial-serif text-base font-bold text-[#1F1F1F]">
                             {specialistName}
                           </h5>
                           <p className="font-clinical-mono text-xs text-[#5A5750]">
-                            {currentSpecialist.degrees} · {currentSpecialist.specialization}
+                            {[currentSpecialist.degrees, currentSpecialist.specialization].filter(Boolean).join(' · ')}
                           </p>
                         </div>
                       </div>
 
                       <div className="text-right shrink-0">
-                        <div className="text-[10px] font-clinical-mono text-neutral-500 uppercase font-bold">Consult Fee</div>
-                        <div className="text-xs text-neutral-400 line-through">
-                          ₹{specialistPrice ?? 0}
+                        <div className="text-[10px] font-clinical-mono text-neutral-500 uppercase font-bold">Session fee</div>
+                        <div className="text-sm font-bold text-[#1F1F1F]">
+                          {specialistFee > 0 ? `₹${specialistFee.toLocaleString('en-IN')}` : 'At the clinic'}
                         </div>
-                        {/* Removed - no backend support yet, see backend simplification plan */}
-                        {/* <div className="text-sm text-emerald-700 font-clinical-mono font-black">
-                          Co-pay: ₹{currentSpecialist.cashlessCopay}
-                        </div> */}
                       </div>
                     </div>
 
@@ -623,23 +630,23 @@ const handleSubmit = async () => {
                     </div>
                     )}
 
-                    {/* Insurance Provider */}
+                    {/* Payment: no insurer tie-ups are claimed; the clinic checks insurance in person. */}
                     <div>
-                      <label className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1">
-                        Cashless Insurance / TPA Network:
+                      <label htmlFor="payment" className="text-xs font-clinical-mono uppercase tracking-wider text-neutral-700 font-bold block mb-1">
+                        Payment
                       </label>
                       <select
+                        id="payment"
                         value={assessment.insuranceProvider}
                         onChange={(e) => setAssessment({ ...assessment, insuranceProvider: e.target.value })}
                         className="w-full cursor-pointer rounded-xl border border-[#E3DED3] bg-white p-2.5 text-xs font-medium text-[#1F1F1F] transition-colors duration-150 hover:border-[#8C3B2F]/50 focus:border-[#8C3B2F] focus:outline-none font-editorial-sans"
                       >
-                        <option value="HDFC ERGO / Star Health (Cashless)">HDFC ERGO / Star Health (Cashless)</option>
-                        <option value="ICICI Lombard (Direct TPA)">ICICI Lombard (Direct TPA)</option>
-                        <option value="Care Health Insurance">Care Health Insurance</option>
-                        <option value="Bupa Global / International">Bupa Global / International</option>
-                        <option value="Self-Pay / Instant UPI">Self-Pay / Instant UPI</option>
+                        <option value="Pay at clinic">Pay at the clinic (cash, UPI or card)</option>
+                        <option value="Has insurance">I have health insurance (the clinic will check cover)</option>
                       </select>
                     </div>
+                    </>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -675,7 +682,7 @@ const handleSubmit = async () => {
             <button
               id="assessment-submit-next"
               onClick={handleNext}
-              disabled={submitting || (assessment.step === 4 && loadingTherapists)}
+              disabled={submitting || (assessment.step === 4 && (loadingTherapists || !currentSpecialist || !assessment.selectedSlot))}
               className="ui-btn ui-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? (

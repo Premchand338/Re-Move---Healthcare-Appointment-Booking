@@ -3,6 +3,7 @@ import { api } from '../lib/api'
 import type { Therapist } from '../types/therapist'
 import { TherapistForm } from '../components/TherapistForm'
 import { Plus, User, Star, CheckCircle2, X, Loader2 } from 'lucide-react'
+import { shownRating } from '../lib/rating';
 
 export function TherapistListPage() {
   const [therapists, setTherapists] = useState<Therapist[]>([])
@@ -171,12 +172,10 @@ export function TherapistListPage() {
                   <Star size={12} className="fill-amber-400 text-amber-400" />
 
                   <span className="font-bold">
-                    {t.rating || 'N/A'}
+                    {shownRating(t) ?? 'No reviews yet'}
                   </span>
 
-                  <span className="text-neutral-400">
-                    ({t.reviewCount || 0} reviews)
-                  </span>
+                  {shownRating(t) && <span className="text-neutral-400">({t.reviewCount} reviews)</span>}
 
                   <span className="mx-1 text-neutral-300">
                     •

@@ -54,7 +54,7 @@ export const LoginPage: React.FC = () => {
           </div>
           <div>
             <span className="font-clinical-mono text-[11px] uppercase tracking-[0.24em] text-[#7A766E]">
-              Kinetic Care
+              Re-Move
             </span>
             <h1 className="font-editorial-serif text-3xl font-bold text-[#181816]">
               Member Login

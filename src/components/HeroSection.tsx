@@ -7,59 +7,19 @@ import {
   ChevronRight, Layers, ArrowUpRight, Zap
 } from 'lucide-react';
 import heroPhysioImage from '../assets/images/hero.png';
-import { div } from 'motion/react-client';
+import { api } from '../lib/api';
+import type { Therapist } from '../types/therapist';
 
-// CONTINUOUS ROTATING SERVICES AT KINETIC
+const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('');
+
+// What the clinic treats, in the words patients use. The medical term is the small label.
 const KINETIC_SERVICES = [
-  {
-    id: 'biomechanics',
-    title: 'Biomechanical Joint Rehabilitation',
-    subtext: 'Patellar, acetabular & glenohumeral kinematic chain correction',
-    category: 'Orthopedic Mechanics',
-    code: 'SRV-01'
-  },
-  {
-    id: 'acl-meniscus',
-    title: 'Post-Operative ACL & Meniscus Kinematics',
-    subtext: 'Bilateral force-plate symmetry & zero-lag acceleration protocols',
-    category: 'Surgical Recovery',
-    code: 'SRV-02'
-  },
-  {
-    id: 'spine-decompression',
-    title: 'Spinal Alignment & Sciatic Decompression',
-    subtext: 'Directional mechanical preference & non-surgical disc restoration',
-    category: 'Spine Center',
-    code: 'SRV-03'
-  },
-  {
-    id: 'rotator-cuff',
-    title: 'Rotator Cuff & Overhead Shoulder Mobility',
-    subtext: 'Scapulothoracic force balancing & impingement release',
-    category: 'Upper Extremity',
-    code: 'SRV-04'
-  },
-  {
-    id: 'running-gait',
-    title: 'Running Gait & 3D Force-Plate Analysis',
-    subtext: 'High-speed 120 FPS motion capture & ground reaction vector tuning',
-    category: 'Performance Lab',
-    code: 'SRV-05'
-  },
-  {
-    id: 'doctoral-manual',
-    title: 'Doctoral Manual Orthopedic Therapy',
-    subtext: 'Grade IV capsular glide, joint mobilization & myofascial restoration',
-    category: 'Hands-on DPT Care',
-    code: 'SRV-06'
-  },
-  {
-    id: 'cervical-equilibrium',
-    title: 'Cervical Equilibrium & Ergonomic Health',
-    subtext: 'Personalized 1-on-1 rehabilitation for desk-posture strain, spine health, and chronic joint pain.',
-    category: 'Cervical Spine',
-    code: 'SRV-07'
-  }
+  { id: 'knee', title: 'Knee Pain & Sports Injuries', subtext: 'Pain on stairs, swelling, or a knee that gives way when you run or play.', category: 'Knee', code: 'Knee' },
+  { id: 'acl-meniscus', title: 'Recovery After Knee Surgery', subtext: 'Step-by-step rehab after ACL or meniscus surgery, until you walk and run with confidence.', category: 'Post-surgery', code: 'Rehab' },
+  { id: 'spine', title: 'Back Pain & Sciatica', subtext: 'Lower back pain, or pain that runs down the leg, treated without surgery.', category: 'Back', code: 'Spine' },
+  { id: 'shoulder', title: 'Shoulder Pain & Frozen Shoulder', subtext: 'Pain when lifting your arm, stiffness, or a shoulder that will not move fully.', category: 'Shoulder', code: 'Shoulder' },
+  { id: 'neck', title: 'Neck Pain & Desk Posture', subtext: 'Stiff neck, headaches and shoulder tension from long hours at a desk or phone.', category: 'Neck', code: 'Neck' },
+  { id: 'hands-on', title: 'Hands-On 1-on-1 Physiotherapy', subtext: 'Manual therapy and guided exercise with one physiotherapist for the whole session.', category: 'Every visit', code: '1-on-1' },
 ];
 
 interface HeroSectionProps {
@@ -76,11 +36,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onExploreBody
 }) => {
   const [searchJoint, setSearchJoint] = useState<JointId>(selectedJoint);
-  const [searchLocation, setSearchLocation] = useState('Bandra West, Mumbai');
-  const [searchInsurance, setSearchInsurance] = useState('Star Health Insurance (Cashless)');
-  const [searchDate, setSearchDate] = useState('Today (Immediate Openings)');
-  const [estimatedCopay, setEstimatedCopay] = useState<number>(350);
   const [activeServiceIndex, setActiveServiceIndex] = useState(0);
+  const [team, setTeam] = useState<Therapist[]>([]);
+
+  useEffect(() => {
+    api.get<Therapist[]>('/therapists').then((list) => setTeam(list.filter((t) => t.active !== false))).catch(() => setTeam([]));
+  }, []);
 
   // Automatic ticker for service rotation every 2.8 seconds
   useEffect(() => {
@@ -90,15 +51,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     return () => clearInterval(timer);
   }, []);
 
-  const insuranceOptions = [
-    { name: 'Star Health Insurance (Cashless)', copay: 350, network: 'Preferred Tier-1' },
-    { name: 'HDFC ERGO Health', copay: 400, network: 'Direct Cashless' },
-    { name: 'ICICI Lombard Complete Health', copay: 350, network: 'Direct Cashless' },
-    { name: 'Care Health (Religare)', copay: 450, network: 'In-Network TPA' },
-    { name: 'Bupa / Niva Bupa Global', copay: 300, network: 'Elite Worldwide' },
-    { name: 'Self-Pay / Direct Reimbursement', copay: 1840, network: 'Standard Clinic Fee' }
-  ];
-
   const quickCategories: { id: JointId; label: string }[] = [
     { id: 'knee', label: 'Knee & ACL' },
     { id: 'spine', label: 'Spine & Sciatica' },
@@ -107,14 +59,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     { id: 'ankle', label: 'Ankle & Achilles' },
     { id: 'cervical', label: 'Neck & Cervical' }
   ];
-
-  const handleInsuranceChange = (name: string) => {
-    setSearchInsurance(name);
-    const match = insuranceOptions.find((opt) => opt.name === name);
-    if (match) {
-      setEstimatedCopay(match.copay);
-    }
-  };
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -139,7 +83,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none select-none z-0">
         <motion.img
           src={heroPhysioImage}
-          alt="Doctor of Physical Therapy guiding a patient through biomechanical joint rehabilitation"
+          alt="A physiotherapist guiding a patient through a rehabilitation exercise"
           referrerPolicy="no-referrer"
           animate={{ scale: [1, 1.025, 1] }}
           transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
@@ -183,18 +127,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             <div className="flex items-center gap-2.5">
               <span className="flex items-center gap-1.5 bg-white/15 backdrop-blur-md border border-white/30 px-3 py-1 rounded-full text-xs font-clinical-mono text-white font-bold tracking-wider shadow-lg shadow-black/10">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                EVIDENCE-BASED RECOVERY & MOBILITY CLINIC
+                PHYSIOTHERAPY · BOOK ONLINE
               </span>
-              {/* <span className="hidden sm:inline text-neutral-500 font-clinical-mono text-xs">·</span>
-              <span className="hidden sm:inline font-clinical-mono text-xs text-neutral-300">
-                Direct Access Care (No Doctor Referral Required)
-              </span> */}
             </div>
 
-            {/* Live Service Indicator Badge */}
-            <div className="flex items-center gap-2 text-xs font-clinical-mono text-[#F7F4EE] bg-white/10 px-3 py-1 rounded-full border border-white/20">
+            {/* Area currently shown in the rotating headline */}
+            <div className="flex items-center gap-2 text-xs font-clinical-mono text-[#F7F4EE] bg-white/10 px-3 py-1 rounded-full border border-white/20" aria-hidden>
               <Activity size={13} className="text-[#F7F4EE]" />
-              <span className="font-bold uppercase tracking-wider">Kinematic Specialization:</span>
+              <span className="font-bold uppercase tracking-wider">We treat:</span>
               <span className="text-white font-bold">{currentService.code}</span>
             </div>
           </div>
@@ -205,14 +145,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Left 8 Cols: Display Headline with Smooth Rotating Services Motion */}
             <div className="lg:col-span-8">
               
-              {/* <div className="text-xs sm:text-sm font-clinical-mono uppercase tracking-[0.22em] text-[#DFBA73] font-bold mb-2.5 flex items-center gap-2">
-                <Sparkles size={14} className="text-[#DFBA73]" />
-                <span>「間」Ma ·「渋」Shibui ·「侘寂」Wabi-Sabi Biomechanical Excellence</span>
-              </div> */}
+              
 
               {/* Main Headline with Animated Rotating Text */}
               <h1 className="font-editorial-serif text-3xl sm:text-4xl md:text-5xl lg:text-[3.4rem] font-normal tracking-tight text-white leading-[1.1] mb-4">
-              Precision Physical Therapy for{' '}
+              Physiotherapy for{' '}
                 <span className="inline-block relative min-h-[1.25em] align-top text-[#F7F4EE]">
                   <AnimatePresence mode="wait">
                     <motion.span
@@ -269,78 +206,35 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 </AnimatePresence>
               </div>
 
-              {/* Value Proposition Description */}
-              {/* <p className="text-sm sm:text-base text-neutral-300 font-editorial-sans leading-relaxed max-w-2xl">
-                Experience 60-minute one-on-one sessions exclusively with Board-Certified Doctors of Physical Therapy (DPTs). We diagnose your entire kinetic chain using 3D motion analysis, followed by verified cashless claims with Star Health, HDFC ERGO, ICICI Lombard & Bupa.
-              </p> */}  
+              
 
             </div>
 
             {/* Right 4 Cols: Live Clinical Telemetry Snapshot & Immediate Slot */}
             <div className="lg:col-span-4 flex flex-col gap-3.5">
               
-              {/* Doctor On Duty Card */}
-              <div className="bg-white/16 border border-white/30 rounded-2xl p-4 real-shadow-lg shadow-black/20">
-                <div className="flex items-center justify-between text-[11px] font-clinical-mono text-neutral-200 mb-2 pb-2 border-b border-white/10">
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-bold uppercase">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                    Bandra Flagship Active
-                  </span>
-                  <span className="text-white font-bold">TODAY</span>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center font-editorial-serif text-base font-bold shrink-0">
-                    PS
+              {/* Physiotherapists on the team: real records from the API, nothing invented. Hidden when there are none. */}
+              {team.length > 0 && (
+                <div className="bg-white/16 border border-white/30 rounded-2xl p-4 real-shadow-lg shadow-black/20">
+                  <div className="text-[11px] font-clinical-mono text-neutral-200 mb-2 pb-2 border-b border-white/10 font-bold uppercase tracking-wider">
+                    Our physiotherapists
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-white text-sm font-editorial-sans truncate">
-                        Dr. Priya Sharma
-                      </span>
-                      <span className="text-[10px] font-clinical-mono bg-white/20 text-neutral-100 font-semibold px-1 rounded-sm">
-                        DPT
-                      </span>
-                    </div>
-                    <div className="text-xs text-neutral-200 font-editorial-sans truncate">
-                      Director of Kinematics · 12 Yrs
-                    </div>
-                  </div>
+                  <ul className="space-y-2">
+                    {team.slice(0, 2).map((t) => (
+                      <li key={t.id} className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-700 text-white flex items-center justify-center font-editorial-serif text-sm font-bold shrink-0" aria-hidden>
+                          {initials(t.fullName)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-bold text-white text-sm font-editorial-sans truncate">{t.fullName}</div>
+                          <div className="text-xs text-neutral-200 font-editorial-sans truncate">{t.specialization}</div>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  {team.length > 2 && <div className="mt-2 text-[11px] text-neutral-300">+{team.length - 2} more</div>}
                 </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2 text-center text-xs font-clinical-mono">
-                  <div className="bg-black/40 rounded-lg p-1.5 border border-white/10">
-                    <span className="text-[9px] text-neutral-400 block">AXIS ROM</span>
-                    <span className="text-white font-bold">118° NORMAL</span>
-                  </div>
-                  <div className="bg-black/40 rounded-lg p-1.5 border border-white/10">
-                    <span className="text-[9px] text-neutral-400 block">SYMMETRY</span>
-                    <span className="text-emerald-400 font-bold">96.4% BILATERAL</span>
-                  </div>
-                </div>
-              </div>
-
-    
-              {/* <div className="flex flex-col items-stretch gap-3 rounded-2xl border border-[#8C3B2F]/60 bg-[#1F1F1F]/82 p-4 text-[#F7F4EE] shadow-black/25 real-shadow-lg backdrop-blur-md">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#1F4E45]/50 bg-[#1F4E45]/20 text-[#F7F4EE]">
-                    <Calendar size={16} />
-                </div>
-                <div className="font-clinical-mono text-[10px] font-bold uppercase tracking-wider leading-tight text-[#F7F4EE]">
-                  Next Available Session
-                </div>
-                <div className="font-clinical-mono text-sm font-bold leading-tight text-white">
-                  Today · 4:15 PM
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => onStartAssessment(selectedJoint)}
-                  className="ui-btn ui-btn-primary min-h-10 w-full justify-center whitespace-nowrap px-3.5 py-2 text-[10px] tracking-[0.08em] sm:text-[11px] sm:tracking-[0.08em]"
-                >
-                  <span>Book a Consultation</span>
-                  <ArrowRight size={12} />
-                </button>
-              </div> */}
+              )}
 
               <div className="group rounded-2xl border border-[#8C3B2F]/50 bg-[#1F1F1F]/85 p-4 text-[#F7F4EE] shadow-black/25 real-shadow-lg backdrop-blur-md">
   {/* Header */}
@@ -352,10 +246,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       <div>
         <div className="font-clinical-mono text-[9px] font-bold uppercase tracking-[0.14em] text-[#B8B2A8]">
-          Next Available
+          Book online
         </div>
         <div className="mt-0.5 font-clinical-mono text-sm font-bold text-white">
-          Today · 4:15 PM
+          From tomorrow · pick your time
         </div>
       </div>
     </div>
@@ -373,7 +267,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         Initial consultation
       </div>
       <div className="mt-1 text-xs text-[#D8D3CA]">
-        Clinic · 30 min
+        At the clinic · 1-on-1
       </div>
     </div>
 
@@ -392,31 +286,23 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
           </div>
 
-          {/* Bottom Trust Indicators Strip inside the Framed Hero */}
+          {/* What the product actually does — no ratings, counts or insurer claims it cannot back up. */}
           <div className="mt-6 pt-4 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-clinical-mono text-neutral-200">
             <div className="flex items-center gap-2">
-              <Star size={14} className="fill-[#8C3B2F] text-[#8C3B2F] shrink-0" />
-              <span>
-                <strong className="text-white">4.96/5.0</strong> (2,840+ Outcomes)
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
               <Clock size={14} className="text-emerald-400 shrink-0" />
-              <span>
-                <strong className="text-white">&lt; 15-Min</strong> Punctuality
-              </span>
+              <span><strong className="text-white">2-minute</strong> online booking</span>
             </div>
             <div className="flex items-center gap-2">
               <UserCheck size={14} className="text-[#F7F4EE] shrink-0" />
-              <span>
-                <strong className="text-white">60-Min</strong> 1-on-1 Doctoral Care
-              </span>
+              <span><strong className="text-white">One</strong> physiotherapist per session</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Calendar size={14} className="text-emerald-400 shrink-0" />
+              <span><strong className="text-white">Choose</strong> your date and time</span>
             </div>
             <div className="flex items-center gap-2">
               <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
-              <span>
-                <strong className="text-white">100% Cashless</strong> In-Network TPA
-              </span>
+              <span><strong className="text-white">Demo</strong> clinic · fictional data</span>
             </div>
           </div>
 
@@ -430,25 +316,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
       </div>
 
-      {/* 🛑 ARCHITECTURAL FLAGSHIP LABS FOOTER BANNER 🛑 */}
-      {/* <div className="relative z-10 bg-[#FFF04B] backdrop-blur-md text-[#181816] py-3 text-xs font-clinical-mono border-t border-white/10 real-shadow-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-2 text-[11px]">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold">✓</span>
-            <span className="font-bold tracking-wider uppercase">
-              FLAGSHIP MOTION LABS:
-            </span>
-            <span className="text-[#181816]">
-              Mumbai (Bandra) · Bengaluru (Indiranagar) · New Delhi (Vasant Vihar) · London (Mayfair)
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <span>Star Health · HDFC ERGO · ICICI Lombard · Bupa</span>
-            <span className="text-emerald-400 font-semibold">100% Cashless TPA Approved</span>
-          </div>
-        </div>
-      </div> */}
+      
 
     </section>
   );

@@ -43,7 +43,7 @@ export function TherapistForm({
       bio: "",
       clinicalFocus: "",
       experienceYears: 0,
-      rating: 4.9,
+      rating: 0,
       reviewCount: 0,
       pricePerSession: 0,
       matchScore: 0,
@@ -89,7 +89,7 @@ export function TherapistForm({
         bio: "",
         clinicalFocus: "",
         experienceYears: 0,
-        rating: 4.9,
+        rating: 0,
         reviewCount: 0,
         pricePerSession: 0,
         matchScore: 0,
@@ -125,10 +125,7 @@ export function TherapistForm({
         clinicalFocus: values.clinicalFocus || undefined,
 
         experienceYears: values.experienceYears ?? undefined,
-        rating: values.rating ?? undefined,
-        reviewCount: values.reviewCount ?? undefined,
         pricePerSession: values.pricePerSession ?? undefined,
-        matchScore: values.matchScore ?? undefined,
 
         avatarUrl: values.avatarUrl || undefined,
         clinicLocation: values.clinicLocation || undefined,
@@ -318,7 +315,7 @@ export function TherapistForm({
           Metrics & Availability
         </h3>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           <FormInput
             label="Exp. (Years)"
             id="experienceYears"
@@ -328,25 +325,7 @@ export function TherapistForm({
             })}
           />
 
-          <FormInput
-            label="Rating (0-5)"
-            id="rating"
-            type="number"
-            step="0.1"
-            {...register("rating", {
-              valueAsNumber: true,
-            })}
-          />
-
-          <FormInput
-            label="Reviews"
-            id="reviewCount"
-            type="number"
-            {...register("reviewCount", {
-              valueAsNumber: true,
-            })}
-          />
-
+          {/* Rating and review count are not typed in by staff: they should only ever come from real patient reviews. */}
           <FormInput
             label="Price (₹)"
             id="pricePerSession"
@@ -356,15 +335,6 @@ export function TherapistForm({
             })}
           />
         </div>
-
-        <FormInput
-          label="Match Score"
-          id="matchScore"
-          type="number"
-          {...register("matchScore", {
-            valueAsNumber: true,
-          })}
-        />
 
         <FormInput
           label="Focus Tags"
@@ -392,7 +362,7 @@ export function TherapistForm({
           label="Clinic Location"
           id="clinicLocation"
           {...register("clinicLocation")}
-          placeholder="e.g., Bandra West Movement Lab, Mumbai"
+          placeholder="e.g., Re-Move clinic, Bhiwandi"
         />
       </div>
 
