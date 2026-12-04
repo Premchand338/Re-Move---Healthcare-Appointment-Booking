@@ -45,7 +45,7 @@ router.get('/:id', async (req, res, next) => {
   } catch (error) { next(error) }
 })
 
-router.patch('/:id', validate(serviceUpdateSchema), async (req, res, next) => {
+router.patch('/:id', requireAuth, requireRole('admin'), validate(serviceUpdateSchema), async (req, res, next) => {
   try {
     const id = parseId(req.params.id)
     const input = req.body
@@ -61,7 +61,7 @@ router.patch('/:id', validate(serviceUpdateSchema), async (req, res, next) => {
   } catch (error) { next(error) }
 })
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireAuth, requireRole('admin'), async (req, res, next) => {
   try {
     const id = parseId(req.params.id)
     await assertNoActiveAppointments('service_id', id)

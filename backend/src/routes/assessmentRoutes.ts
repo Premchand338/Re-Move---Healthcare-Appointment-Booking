@@ -2,6 +2,7 @@ import { Router, Request } from 'express'
 import { pool } from '../db'
 import { requireAuth, requireRole, AuthRequest } from '../middleware/auth'
 import { validate } from '../middleware/validate'
+import { httpError, scopeOf } from '../middleware/access'
 import { assessmentBookingSchema, assessmentCreateSchema } from '../shared/validationSchemas'
 
 const router = Router()
@@ -48,9 +49,26 @@ function convertSlotToTimestamp(slot: string): string {
 }
 
 // POST /assessments - Create standalone assessment
-router.post('/', requireAuth, requireRole('patient', 'admin'), validate(assessmentCreateSchema), async (req: Request, res, next) => {
+/** Admin: any assessment. Patient: only their own. Anything else looks like "not found". */
+async function assertCanSeeAssessment(req: AuthRequest, assessmentId: unknown) {
+  const id = Number(assessmentId)
+  if (!Number.isSafeInteger(id) || id < 1) throw httpError(400, 'INVALID_ID', 'Assessment id must be a positive integer')
+  const scope = await scopeOf(req)
+  const { rows } = await pool.query<{ patient_id: string }>('SELECT patient_id FROM assessments WHERE assessment_id = $1', [id])
+  const ok = rows[0] && (scope.role === 'admin' || (scope.role === 'patient' && scope.patientId !== null && String(rows[0].patient_id) === String(scope.patientId)))
+  if (!ok) throw httpError(404, 'NOT_FOUND', 'Assessment not found')
+  return id
+}
+
+router.post('/', requireAuth, requireRole('patient', 'admin'), validate(assessmentCreateSchema), async (req: AuthRequest, res, next) => {
   try {
-    const { patientId, bodyPart, triggers, sensation, duration, goals, carePreference } = req.body
+    const { bodyPart, triggers, sensation, duration, goals, carePreference } = req.body
+    let { patientId } = req.body
+    const scope = await scopeOf(req)
+    if (scope.role === 'patient') {
+      if (!scope.patientId) throw httpError(409, 'PROFILE_REQUIRED', 'Complete your patient profile first')
+      patientId = scope.patientId
+    }
     const { rows } = await pool.query(
       `INSERT INTO assessments (patient_id, body_part, triggers, sensation, duration, goals, care_preference)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -341,20 +359,22 @@ router.post('/submit-with-booking', requireAuth, requireRole('patient', 'admin')
     client.release()
   }
 })
-router.get('/:id', requireAuth, async (req, res, next) => {
+router.get('/:id', requireAuth, async (req: AuthRequest, res, next) => {
   try {
+    const id = await assertCanSeeAssessment(req, req.params.id)
     const { rows } = await pool.query(
       `SELECT ${assessmentColumns} FROM assessments WHERE assessment_id = $1`,
-      [req.params.id]
+      [id]
     )
     if (!rows[0]) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Assessment not found' } })
     res.json({ success: true, data: rows[0] })
   } catch (error) { next(error) }
 })
 
-router.get('/:id/matches', requireAuth, async (req, res, next) => {
+router.get('/:id/matches', requireAuth, async (req: AuthRequest, res, next) => {
   try {
-    const assessment = await pool.query(`SELECT body_part FROM assessments WHERE assessment_id = $1`, [req.params.id])
+    const id = await assertCanSeeAssessment(req, req.params.id)
+    const assessment = await pool.query(`SELECT body_part FROM assessments WHERE assessment_id = $1`, [id])
     if (!assessment.rows[0]) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Assessment not found' } })
 
     const bodyPart = assessment.rows[0].body_part

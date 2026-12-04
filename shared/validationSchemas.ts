@@ -121,8 +121,10 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 })
 
-export const registerSchema = loginSchema.extend({
-  role: z.enum(['admin', 'therapist', 'patient']),
+// Public sign-up: no role field (always a patient), and a real minimum password length.
+export const registerSchema = z.strictObject({
+  email: z.string().trim().toLowerCase().email('Invalid email').max(254),
+  password: z.string().min(8, 'Use at least 8 characters').max(128),
 })
 
 export const assessmentCreateSchema = z.object({

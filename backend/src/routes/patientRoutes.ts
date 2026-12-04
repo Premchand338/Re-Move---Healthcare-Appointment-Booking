@@ -5,7 +5,8 @@ import { assertNoActiveAppointments } from '../utils/appointmentGuard'
 import { requireAuth, requireRole } from '../middleware/auth'
 import { validate } from '../middleware/validate'
 import { patientCreateSchema, patientUpdateSchema } from '../shared/validationSchemas'
-import type { AuthRequest } from '../middleware/auth' 
+import type { AuthRequest } from '../middleware/auth'
+import { httpError, patientIdForUser, scopeOf } from '../middleware/access'
 const router = Router()
 
 const patientColumns = `
@@ -27,10 +28,20 @@ function parseId(id: string | string[] | undefined): number {
   return parsed
 }
 
-router.post('/', requireAuth, validate(patientCreateSchema), async (req: AuthRequest, res, next) => {
+/** Admin: any patient. Patient: only their own record (404 otherwise, so ids cannot be probed). */
+async function assertCanAccess(req: AuthRequest, id: number) {
+  const scope = await scopeOf(req)
+  if (scope.role === 'admin') return
+  if (scope.role === 'patient' && scope.patientId !== null && Number(scope.patientId) === id) return
+  throw httpError(404, 'NOT_FOUND', 'Patient not found')
+}
+
+/** Admin creates any patient; a patient may create only their own profile, once. */
+router.post('/', requireAuth, requireRole('admin', 'patient'), validate(patientCreateSchema), async (req: AuthRequest, res, next) => {
   try {
     const input = req.body
     const userId = req.user?.role === 'patient' ? req.user.userId : null
+    if (userId !== null && (await patientIdForUser(userId))) throw httpError(409, 'PROFILE_EXISTS', 'Your patient profile already exists')
 
     const { rows } = await pool.query<Patient>(
       `INSERT INTO patients (full_name, phone, email, date_of_birth, address, emergency_contact, user_id)
@@ -42,25 +53,27 @@ router.post('/', requireAuth, validate(patientCreateSchema), async (req: AuthReq
   } catch (error) { next(error) }
 })
 
-router.get('/', async (_req, res, next) => {
+router.get('/', requireAuth, requireRole('admin'), async (_req, res, next) => {
   try {
     const { rows } = await pool.query<Patient>(`SELECT ${patientColumns} FROM patients WHERE active = true ORDER BY patient_id`)
     res.json({ success: true, data: rows })
   } catch (error) { next(error) }
 })
 
-router.get('/:id', async (req, res, next) => {
+router.get('/:id', requireAuth, async (req: AuthRequest, res, next) => {
   try {
     const id = parseId(req.params.id)
+    await assertCanAccess(req, id)
     const { rows } = await pool.query<Patient>(`SELECT ${patientColumns} FROM patients WHERE patient_id = $1 AND active = true`, [id])
     if (!rows[0]) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Patient not found' } })
     res.json({ success: true, data: rows[0] })
   } catch (error) { next(error) }
 })
 
-router.patch('/:id', validate(patientUpdateSchema), async (req, res, next) => {
+router.patch('/:id', requireAuth, validate(patientUpdateSchema), async (req: AuthRequest, res, next) => {
   try {
     const id = parseId(req.params.id)
+    await assertCanAccess(req, id)
     const input = req.body
     const columns = Object.entries(input)
 
@@ -89,7 +102,7 @@ router.patch('/:id', validate(patientUpdateSchema), async (req, res, next) => {
   } catch (error) { next(error) }
 })
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireAuth, requireRole('admin'), async (req, res, next) => {
   try {
     const id = parseId(req.params.id)
     await assertNoActiveAppointments('patient_id', id)

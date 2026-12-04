@@ -9,7 +9,8 @@ export async function assertNoActiveAppointments(
     [id],
   )
   if (rows[0]) {
-    const error = new Error('Ye specialist deactivate nahi ho sakta — pehle unki active appointments cancel ya complete karein.') as Error & { status: number; code: string }
+    const what = { patient_id: 'This patient', therapist_id: 'This therapist', service_id: 'This service' }[column]
+    const error = new Error(`${what} has upcoming booked appointments. Cancel or complete them first.`) as Error & { status: number; code: string }
     error.status = 409
     error.code = 'RESOURCE_IN_USE'
     throw error

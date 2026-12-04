@@ -2,7 +2,8 @@ import { Router } from 'express'
 import type { PoolClient } from 'pg'
 import { pool } from '../db'
 import type { Appointment } from '../types/appointment'
-import { requireAuth, requireRole } from '../middleware/auth'
+import { requireAuth, requireRole, type AuthRequest } from '../middleware/auth'
+import { scopeOf } from '../middleware/access'
 import { validate } from '../middleware/validate'
 import { appointmentCreateSchema, appointmentUpdateSchema } from '../shared/validationSchemas'
 
@@ -55,16 +56,35 @@ async function assertSlotAvailable(client: PoolClient, therapistId: string, serv
   if (conflict.rows[0]) apiError(409, 'SLOT_CONFLICT', 'Therapist is already booked during this time')
 }
 
+type Scope = Awaited<ReturnType<typeof scopeOf>>
+/** Admin: every appointment. Patient / therapist: only appointments that are theirs. */
+function owns(scope: Scope, row: { patientId: string; therapistId: string }) {
+  if (scope.role === 'admin') return true
+  if (scope.role === 'patient') return scope.patientId !== null && String(row.patientId) === String(scope.patientId)
+  return scope.therapistId !== null && String(row.therapistId) === String(scope.therapistId)
+}
+/** Fields each role may change on an appointment it owns. */
+const EDITABLE = {
+  admin: { fields: ['appointmentAt', 'status', 'patientNote', 'therapistNote'], statuses: ['booked', 'completed', 'cancelled', 'no_show'] },
+  patient: { fields: ['appointmentAt', 'status', 'patientNote'], statuses: ['cancelled'] },
+  therapist: { fields: ['status', 'therapistNote'], statuses: ['completed', 'no_show'] },
+} as const
+
 function parseId(value: string | string[] | undefined): number {
   const id = Number(value)
   if (Number.isSafeInteger(id) && id > 0) return id
   return apiError(400, 'INVALID_ID', 'Appointment id must be a positive integer')
 }
 
-router.post('/', requireAuth, requireRole('admin', 'patient'), validate(appointmentCreateSchema), async (req, res, next) => {
+router.post('/', requireAuth, requireRole('admin', 'patient'), validate(appointmentCreateSchema), async (req: AuthRequest, res, next) => {
   const client = await pool.connect()
   try {
     const input = req.body
+    const scope = await scopeOf(req)
+    if (scope.role === 'patient') {
+      if (!scope.patientId) apiError(409, 'PROFILE_REQUIRED', 'Complete your patient profile before booking')
+      input.patientId = scope.patientId
+    }
     await client.query('BEGIN')
     await assertBookable(client, input.patientId!, input.therapistId!, input.serviceId!)
     await assertSlotAvailable(client, input.therapistId!, input.serviceId!, input.appointmentAt!)
@@ -81,11 +101,20 @@ router.post('/', requireAuth, requireRole('admin', 'patient'), validate(appointm
   } finally { client.release() }
 })
 
-router.get('/', async (req, res, next) => {
+router.get('/', requireAuth, async (req: AuthRequest, res, next) => {
   try {
+    const scope = await scopeOf(req)
     const values: unknown[] = []
     const filters: string[] = []
-    for (const [key, column] of Object.entries({ patientId: 'patient_id', therapistId: 'therapist_id', status: 'status' })) {
+    if (scope.role === 'patient' || scope.role === 'therapist') {
+      const own = scope.role === 'patient' ? scope.patientId : scope.therapistId
+      if (!own) return res.json({ success: true, data: [] })
+      values.push(own)
+      filters.push(`${scope.role === 'patient' ? 'patient_id' : 'therapist_id'} = $1`)
+    }
+    // Patients and therapists cannot widen their scope with query filters; admins may filter freely.
+    const allowed = scope.role === 'admin' ? { patientId: 'patient_id', therapistId: 'therapist_id', status: 'status' } : { status: 'status' }
+    for (const [key, column] of Object.entries(allowed)) {
       const value = req.query[key]
       if (typeof value === 'string' && value) {
         values.push(value)
@@ -98,25 +127,31 @@ router.get('/', async (req, res, next) => {
   } catch (error) { next(error) }
 })
 
-router.get('/:id', async (req, res, next) => {
+router.get('/:id', requireAuth, async (req: AuthRequest, res, next) => {
   try {
+    const scope = await scopeOf(req)
     const { rows } = await pool.query<Appointment>(`SELECT ${appointmentColumns} FROM appointments WHERE appointment_id = $1`, [parseId(req.params.id)])
-    if (!rows[0]) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Appointment not found' } })
+    if (!rows[0] || !owns(scope, rows[0])) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Appointment not found' } })
     res.json({ success: true, data: rows[0] })
   } catch (error) { next(error) }
 })
 
-router.patch('/:id', validate(appointmentUpdateSchema), async (req, res, next) => {
+router.patch('/:id', requireAuth, validate(appointmentUpdateSchema), async (req: AuthRequest, res, next) => {
   const client = await pool.connect()
   try {
     const id = parseId(req.params.id)
     const input = req.body
+    const scope = await scopeOf(req)
     await client.query('BEGIN')
-    const existing = await client.query<Pick<Appointment, 'therapistId' | 'serviceId' | 'status'>>(
-      'SELECT therapist_id AS "therapistId", service_id AS "serviceId", status FROM appointments WHERE appointment_id = $1 FOR UPDATE', [id],
+    const existing = await client.query<Pick<Appointment, 'patientId' | 'therapistId' | 'serviceId' | 'status'>>(
+      'SELECT patient_id AS "patientId", therapist_id AS "therapistId", service_id AS "serviceId", status FROM appointments WHERE appointment_id = $1 FOR UPDATE', [id],
     )
-    if (!existing.rows[0]) apiError(404, 'NOT_FOUND', 'Appointment not found')
+    if (!existing.rows[0] || !owns(scope, existing.rows[0])) apiError(404, 'NOT_FOUND', 'Appointment not found')
     const appointment = existing.rows[0]
+    const rule = EDITABLE[scope.role]
+    const blocked = Object.keys(input).filter((k) => !(rule.fields as readonly string[]).includes(k))
+    if (blocked.length) apiError(403, 'FORBIDDEN', `You cannot change: ${blocked.join(', ')}`)
+    if (input.status !== undefined && !(rule.statuses as readonly string[]).includes(input.status)) apiError(403, 'FORBIDDEN', `You cannot set status to ${input.status}`)
     if (input.appointmentAt !== undefined) {
       if (appointment.status !== 'booked') apiError(409, 'INVALID_STATUS_TRANSITION', 'Only booked appointments can be rescheduled')
       await client.query('SELECT therapist_id FROM therapists WHERE therapist_id = $1 FOR UPDATE', [appointment.therapistId])
@@ -139,12 +174,14 @@ router.patch('/:id', validate(appointmentUpdateSchema), async (req, res, next) =
   } finally { client.release() }
 })
 
-router.delete('/:id', async (req, res, next) => {
+router.delete('/:id', requireAuth, requireRole('admin', 'patient'), async (req: AuthRequest, res, next) => {
   try {
+    const scope = await scopeOf(req)
+    const patientId = scope.role === 'patient' ? scope.patientId ?? '0' : null
     const { rows } = await pool.query<Appointment>(
       `UPDATE appointments SET status = 'cancelled', cancelled_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
-       WHERE appointment_id = $1 AND status = 'booked' RETURNING ${appointmentColumns}`,
-      [parseId(req.params.id)],
+       WHERE appointment_id = $1 AND status = 'booked' AND ($2::bigint IS NULL OR patient_id = $2) RETURNING ${appointmentColumns}`,
+      [parseId(req.params.id), patientId],
     )
     if (!rows[0]) return res.status(404).json({ success: false, error: { code: 'NOT_FOUND', message: 'Booked appointment not found' } })
     res.json({ success: true, data: rows[0] })
