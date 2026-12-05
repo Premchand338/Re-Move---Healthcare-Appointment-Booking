@@ -23,6 +23,14 @@ A full-stack booking app for a physiotherapy clinic. Patients answer four short 
 - English and Hindi copy.
 - A call-back form for people who would rather talk first.
 
+**AI symptom triage** (optional, for logged-in patients)
+- Patients can describe their problem in their own words, in English, Hinglish or Hindi. Claude fills in steps 1–3 of the booking form, choosing only from the options the form already has. The patient checks each step and can change anything.
+- **Red flags come first.** Fixed rules (English + Hinglish + Hindi) check every description before the AI sees it, and they can only raise the urgency, never lower it:
+  - **Emergency** (e.g. loss of bladder control, chest pain, cannot stand after a fall): booking is paused and the patient is told to call 112 or go to hospital. The AI is not called.
+  - **See a doctor first** (e.g. fever, night pain, tingling, a recent fall): a banner stays on every step; booking is still allowed.
+- The description is not stored or logged; only the filled form is saved when they book. 5 uses per 10 minutes per user.
+- The box only appears when `ANTHROPIC_API_KEY` is set, so the app works the same without it.
+
 **For the clinic (admin)**
 - **Today**: the day's visits and new call-back requests, with counts.
 - **Appointments**: Today / Upcoming / Past / Cancelled tabs, search, mark completed or no-show, cancel.
@@ -36,6 +44,7 @@ A full-stack booking app for a physiotherapy clinic. Patients answer four short 
 | Frontend | React 19, Vite, TypeScript, Tailwind CSS 4, Motion |
 | Backend | Express 5, TypeScript, `pg` (PostgreSQL), Zod validation shared with the frontend |
 | Auth | JWT; bcrypt password hashes; roles `admin`, `therapist`, `patient` |
+| AI | Claude Opus 5.5 via `@anthropic-ai/sdk`, structured output checked with Zod, low effort, server-side refusal fallback |
 | Tests | Vitest + Supertest against a real, throwaway PostgreSQL (`embedded-postgres`) |
 
 ```
@@ -44,7 +53,9 @@ shared/              Zod schemas used by both sides
 backend/src/
   app.ts             Express app (routes, CORS, error handler)
   middleware/        auth (JWT) and access scopes
-  routes/            auth, appointments, assessments, patients, therapists, services, inquiries
+  routes/            auth, appointments, assessments, patients, therapists, services, inquiries, triage
+  triage/            red-flag rules and the Claude call
+backend/evals/       triage eval cases
   utils/slot.ts      IST slot parsing and the booking window
   scripts/           db:init, create-admin
 backend/tests/       security, booking, admin and slot tests
@@ -82,12 +93,26 @@ Add a physiotherapist and an initial consultation service from the admin panel, 
 
 ```bash
 cd backend
-npm test        # 27 tests; starts its own temporary PostgreSQL, no setup needed
+npm test        # 52 tests; starts its own temporary PostgreSQL, no setup needed
 ```
 
 They cover sign-up (including that `role: "admin"` is refused), who may read or change which records, the full booking flow, the admin pages' endpoints and IST slot conversion.
 
+The triage tests use a fake model, so they need no key. They check the red-flag rules, that an emergency never reaches the model, that rules override a "routine" answer from the model, the login requirement and the rate limit.
+
+### Triage eval
+
+`backend/evals/triage-cases.json` holds 24 descriptions (routine, see-a-doctor and emergency; English, Hinglish and Hindi; one prompt-injection attempt), each with the expected urgency and form fields.
+
+```bash
+cd backend
+npm run eval:triage            # red-flag rules only: free, offline
+npm run eval:triage -- --yes   # also the real model (needs ANTHROPIC_API_KEY, about $0.50)
+```
+
+A result below the expected urgency counts as a **missed red flag** and fails the run; a result above it is reported as over-cautious. Rules today: 24/24.
+
 ## Status
 
 - Frontend deploys to Vercel. The hosted backend is paused, so the live site cannot book right now; run it locally to try everything.
-- Next: an AI symptom-triage step (with red-flag checks and an evaluation set) before the booking form.
+- AI triage is built and tested with a fake model; the live model eval runs once an API key is added.

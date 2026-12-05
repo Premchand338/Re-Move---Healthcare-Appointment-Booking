@@ -11,6 +11,7 @@ import therapistRoutes from './routes/therapistRoutes'
 import authRoutes from './routes/authRoutes'
 import assessmentRoutes from './routes/assessmentRoutes'
 import inquiryRoutes from './routes/inquiryRoutes'
+import triageRoutes from './routes/triageRoutes'
 
 
 const app = express()
@@ -93,6 +94,7 @@ app.use('/patients', patientRoutes)
 app.use('/therapists', therapistRoutes)
 app.use('/services', serviceRoutes)
 app.use('/appointments', appointmentRoutes)
+app.use('/triage', triageRoutes)
 
 const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
   if (error.code === 'CORS_ORIGIN_DENIED') {

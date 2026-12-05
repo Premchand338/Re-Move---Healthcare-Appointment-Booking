@@ -8,6 +8,7 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
@@ -40,6 +41,7 @@
     "start": "node dist/server.js",
     "db:init": "ts-node-dev --transpile-only src/scripts/initDatabase.ts",
     "create-admin": "ts-node-dev --transpile-only src/scripts/createAdmin.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "eval:triage": "ts-node-dev --transpile-only src/scripts/evalTriage.ts"
   }
 }

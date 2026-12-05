@@ -6,6 +6,8 @@ import { X, Check, ArrowRight, ArrowLeft, Shield, Calendar, Clock, Sparkles } fr
 import type { Therapist } from '../types/therapist';
 import { api } from '../lib/api';
 import { useNavigate } from 'react-router-dom';
+import { TriagePanel, DoctorFirstBanner } from './TriagePanel';
+import type { TriageResult } from '../../shared/triageOptions';
 
 interface AssessmentModalProps {
   isOpen: boolean;
@@ -61,6 +63,7 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
   const [appointmentRef, setAppointmentRef] = useState<string | null>(null);
   const [visitDate, setVisitDate] = useState(() => indiaDate(1));
   const [profile, setProfile] = useState<Profile>(null);
+  const [triageResult, setTriageResult] = useState<TriageResult | null>(null);
   const navigate = useNavigate();
   const loggedIn = !!localStorage.getItem('token');
 
@@ -180,6 +183,21 @@ const handleSubmit = async () => {
   }
 };
 
+  const applyTriage = (r: TriageResult | null) => {
+    setTriageResult(r);
+    if (!r || r.urgency === 'emergency') return;
+    setAssessment((prev) => ({
+      ...prev,
+      selectedJoint: r.bodyPart ?? prev.selectedJoint,
+      painDuration: r.painDuration ?? prev.painDuration,
+      painScale: r.painScale ?? prev.painScale,
+      aggravatingFactor: r.aggravatingFactor ?? prev.aggravatingFactor,
+      primaryGoal: r.primaryGoal ?? prev.primaryGoal,
+      notes: prev.notes.trim() || !r.noteForPhysio ? prev.notes : r.noteForPhysio,
+    }));
+  };
+  const emergency = triageResult?.urgency === 'emergency';
+
   const handleNext = () => {
     setDirection(1);
     if (assessment.step < 4) {
@@ -200,6 +218,7 @@ const handleSubmit = async () => {
   const resetAndClose = () => {
     setIsSubmitted(false);
     setAppointmentRef(null);
+    setTriageResult(null);
     setError(null);
     onClose();
   };
@@ -351,8 +370,10 @@ const handleSubmit = async () => {
                 exit="exit"
               >
                 {/* STEP 1: Anatomical Joint Selector */}
+                {triageResult?.urgency === 'see_doctor_first' && <DoctorFirstBanner reasons={triageResult.reasons} />}
                 {assessment.step === 1 && (
                   <div>
+                    <TriagePanel loggedIn={loggedIn} result={triageResult} onResult={applyTriage} onLogin={() => { resetAndClose(); navigate('/login'); }} />
                     <h4 className="mb-1 font-editorial-serif text-2xl font-bold text-[#1F1F1F]">
                       Where does it hurt most?
                     </h4>
@@ -723,7 +744,7 @@ const handleSubmit = async () => {
             <button
               id="assessment-submit-next"
               onClick={handleNext}
-              disabled={submitting || (assessment.step === 4 && (!loggedIn || loadingTherapists || !currentSpecialist || !assessment.selectedSlot))}
+              disabled={submitting || emergency || (assessment.step === 4 && (!loggedIn || loadingTherapists || !currentSpecialist || !assessment.selectedSlot))}
               className="ui-btn ui-btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {submitting ? (
