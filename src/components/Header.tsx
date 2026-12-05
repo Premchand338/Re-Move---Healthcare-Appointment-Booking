@@ -64,11 +64,11 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <div className="flex flex-col">
             <div className="flex items-baseline gap-1.5">
-              <span className="font-editorial-serif text-2xl font-bold tracking-[0.18em] text-[#181816] group-hover:text-black transition-colors">
+              <span className="font-editorial-serif whitespace-nowrap text-xl sm:text-2xl font-bold tracking-[0.12em] sm:tracking-[0.18em] text-[#181816] group-hover:text-black transition-colors">
                 RE-MOVE
               </span>
             </div>
-            <span className="font-clinical-mono text-[9px] uppercase tracking-[0.22em] text-[#7A766E] -mt-0.5 font-medium">
+            <span className="hidden sm:block font-clinical-mono text-[9px] uppercase tracking-[0.22em] text-[#7A766E] -mt-0.5 font-medium">
               Physiotherapy · book online
             </span>
           </div>

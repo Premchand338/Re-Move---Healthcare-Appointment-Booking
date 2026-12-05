@@ -31,11 +31,11 @@ export function ContactUs({ onNavigateHome, onStartAssessment }: ContactUsProps)
   }
 
   return (
-    <section id="contact-us" className="relative py-16 md:py-20 border-t border-[#E3DED3] bg-[#F7F4EE] bg-washi-grain">
+    <section id="contact-us" className="relative py-10 md:py-20 border-t border-[#E3DED3] bg-[#F7F4EE] bg-washi-grain">
       <div className="absolute inset-0 bg-grid-subtle opacity-30" />
 
       <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 md:gap-8 mb-8">
           <div className="max-w-3xl">
             <div className="flex items-center gap-2 mb-3">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -64,7 +64,7 @@ export function ContactUs({ onNavigateHome, onStartAssessment }: ContactUsProps)
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <section className="bg-white border-2 border-neutral-200 hover:border-[#8C3B2F] hover:-translate-y-1 rounded-3xl p-8 sm:p-10 real-shadow-sm hover:real-shadow-xl flex flex-col justify-between transition-all duration-150 group">
+          <section className="bg-white border-2 border-neutral-200 hover:border-[#8C3B2F] hover:-translate-y-1 rounded-3xl p-6 sm:p-10 real-shadow-sm hover:real-shadow-xl flex flex-col justify-between transition-all duration-150 group">
             <div className="flex items-center justify-between mb-6">
               <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#F4E8E4] border border-[#8C3B2F]/30 text-[#8C3B2F]">
                 <ClipboardCheck size={22} />
@@ -108,7 +108,7 @@ export function ContactUs({ onNavigateHome, onStartAssessment }: ContactUsProps)
             </div>
           </section>
 
-          <section className="bg-[#F7F4EE] border-2 border-neutral-200 hover:border-[#8C3B2F] hover:-translate-y-1 rounded-3xl p-8 sm:p-10 real-shadow-sm hover:real-shadow-xl flex flex-col justify-between transition-all duration-150 group">
+          <section className="bg-[#F7F4EE] border-2 border-neutral-200 hover:border-[#8C3B2F] hover:-translate-y-1 rounded-3xl p-6 sm:p-10 real-shadow-sm hover:real-shadow-xl flex flex-col justify-between transition-all duration-150 group">
             <div className="flex items-center justify-between mb-6">
               <span className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-white border border-[#E5E1D8] text-[#8C6D34]">
                 <Headphones size={22} />

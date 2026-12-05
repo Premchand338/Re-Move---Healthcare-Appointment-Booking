@@ -52,7 +52,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
       meaningEN:
         'Instead of leaving you on a heat pad or machine, your physiotherapist works hands-on with you and teaches exercises you can continue at home.',
       meaningHI:
-        'पारंपरिक क्लीनिकों में मरीजों को हीटिंग पैड लगाकर छोड़ दिया जाता है। हम केवल वरिष्ठ डॉक्टर द्वारा निर्देशित 1-on-1 मैनुअल थेरेपी और वैज्ञानिक अभ्यासों पर केंद्रित रहते हैं।',
+        'मशीन या हीट-पैड पर छोड़ने के बजाय, आपके फिजियोथेरेपिस्ट हाथों से इलाज करते हैं और घर पर करने के व्यायाम सिखाते हैं।',
       metricEN: 'No passive machines or temporary fixes',
       metricHI: 'शून्य निष्क्रिय मशीनें'
     },
@@ -70,13 +70,13 @@ export const AboutUs: React.FC<AboutUsProps> = ({
     {
       num: '04',
       titleEN: 'Qualified Physiotherapists',
-      titleHI: 'वरिष्ठ डॉक्टरों की प्रत्यक्ष देखरेख और अनुभव',
+      titleHI: 'योग्य फिजियोथेरेपिस्ट',
       meaningEN:
         'Every session is with a qualified physiotherapist who examines you, explains the problem in plain words, and adjusts the plan as you improve.',
       meaningHI:
         'हमारा क्लिनिकल स्टाफ उच्च योग्यता प्राप्त फिजियोथेरेपिस्टों से युक्त है जो शांति और धैर्य के साथ हर मरीज की समस्या की जड़ तक जाकर उसका समाधान करते हैं।',
       metricEN: 'Treated by a qualified physiotherapist',
-      metricHI: '१००% डॉक्टर-निर्देशित उपचार'
+      metricHI: 'योग्य फिजियोथेरेपिस्ट द्वारा इलाज'
     },
     {
       num: '05',
@@ -131,7 +131,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
         </div>
 
         {/* Asymmetrical Hero Grid: 7-col text + 5-col image balance */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pb-16 lg:pb-24 border-b border-[#E8E3CE]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center pb-10 lg:pb-24 border-b border-[#E8E3CE]">
           
           {/* Left Column (7 cols): Editorial Narrative */}
           <div className="lg:col-span-7">
@@ -150,7 +150,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
 
             <p className="font-editorial-sans text-base sm:text-lg text-[#5A5750] leading-relaxed mb-6 max-w-2xl">
               {language === 'HI'
-                ? 'काइनेटिक की स्थापना एक स्पष्ट विश्वास के साथ की गई थी: मानव शरीर भीड़भाड़ वाले, मशीनों से भरे अस्पतालों में नहीं, बल्कि शांत वातावरण में वरिष्ठ डॉक्टरों की प्रत्यक्ष मैनुअल थेरेपी और व्यक्तिगत मार्गदर्शन से स्वस्थ होता है।'
+                ? 'भीड़ नहीं, मशीनों पर निर्भरता नहीं। शांत और निजी कमरे में एक फिजियोथेरेपिस्ट आपके साथ, आपकी सामान्य गतिविधि वापस लाने के लिए।'
                 : 'No crowded clinics or passive machines. Get dedicated, doctor-led orthopedic treatment in private, peaceful spaces designed to restore your natural movement.'}
             </p>
 
@@ -174,7 +174,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
           </div>
 
           {/* Right Column (5 cols): Photographic Sanctuary Showcase */}
-          <div className="lg:col-span-5 relative">
+          <div className="hidden lg:block lg:col-span-5 relative">
             <div className="absolute -top-4 -right-4 w-full h-full bg-[#F2F0EB] rounded-3xl -z-10 border border-[#E3DED3] transform rotate-1" />
             
             <div className="bg-white p-3 rounded-3xl border-2 border-[#E8E3CE] real-shadow-xl overflow-hidden group">
@@ -203,21 +203,21 @@ export const AboutUs: React.FC<AboutUsProps> = ({
         </div>
 
         {/* SECTION 2: THE 6 CLINICAL PRINCIPLES (INTERACTIVE) */}
-        <div className="py-16 lg:py-24 border-b border-[#E8E3CE]">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <div className="py-10 lg:py-24 border-b border-[#E8E3CE]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 lg:mb-12">
             <div>
               <div className="flex items-center gap-2 text-xs font-clinical-mono uppercase tracking-[0.2em] text-[#181816] mb-2 font-bold">
                 <Sparkles size={13} className="text-[#181816]" />
                 <span>{language === 'HI' ? 'उपचार के मूल सिद्धांत' : 'OUR TREATMENT METHOD'}</span>
               </div>
               <h2 className="font-editorial-serif text-3xl sm:text-4xl text-[#181816] font-normal">
-                {language === 'HI' ? 'काइनेटिक के ६ क्लिनिकल सिद्धांत' : 'The 6 Pillars of Your Recovery'}
+                {language === 'HI' ? 'आपकी रिकवरी के 6 आधार' : 'The 6 Pillars of Your Recovery'}
               </h2>
             </div>
             <p className="text-lg text-[#5A5750] font-editorial-sans max-w-md leading-relaxed">
               {language === 'HI'
-                ? 'प्राकृतिक स्थान (Ma) और वैज्ञानिक फिजियोथेरेपी का सामंजस्य आपके जोड़ों को तनावमुक्त कर स्वाभाविक रूप से दर्द समाप्त करता है।'
-                : 'We decompress pinched nerves, restore natural alignment, and eliminate chronic pain at the source—not just mask the symptoms.'}
+                ? 'हाथों से इलाज और व्यायाम, आपके अनुसार योजना, और सुधार के साथ बदलाव।'
+                : 'Hands-on treatment and exercise, planned around you and adjusted as you improve.'}
             </p>
           </div>
 
@@ -232,6 +232,7 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                   <button
                     key={p.num}
                     onClick={() => setActivePrinciple(idx)}
+                    aria-expanded={isSelected}
                     className={`w-full text-left p-4.5 rounded-2xl border transition-all duration-200 cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
                         ? 'bg-[#F4E8E4] border-2 border-[#8C3B2F] real-shadow-sm scale-[1.01]'
@@ -242,13 +243,18 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                       <span className="w-7 h-7 rounded-xl bg-[#1F4E45] text-white font-clinical-mono text-xs font-bold flex items-center justify-center shrink-0">
                         {p.num}
                       </span>
-                      <div className="truncate">
+                      <div className="min-w-0">
                         <div className="font-editorial-serif text-base text-[#181816] font-medium truncate">
                           {language === 'HI' ? p.titleHI : p.titleEN}
                         </div>
                         <div className="text-[11px] font-clinical-mono text-[#7A766E] truncate">
                           {language === 'HI' ? p.metricHI : p.metricEN}
                         </div>
+                        {isSelected && (
+                          <p className="mt-2 whitespace-normal text-sm leading-relaxed text-[#5A5750] lg:hidden">
+                            {language === 'HI' ? p.meaningHI : p.meaningEN}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -263,14 +269,14 @@ export const AboutUs: React.FC<AboutUsProps> = ({
               })}
             </div>
 
-            {/* Right Col (7 cols): Deep-Dive Principle Detail Card */}
-            <div className="lg:col-span-7">
+            {/* Right Col (7 cols): Deep-Dive Principle Detail Card (desktop; on phones the item expands instead) */}
+            <div className="hidden lg:block lg:col-span-7">
               {clinicalPrinciples[activePrinciple] && (
                 <div className="bg-white rounded-3xl border-2 border-[#181816] p-7 sm:p-9 real-shadow-lg relative overflow-hidden">
                   <div className="flex items-center justify-between border-b border-[#E8E3CE] pb-4 mb-6">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-clinical-mono font-bold uppercase tracking-wider text-[#7A766E]">
-                        {language === 'HI' ? 'विस्तृत विवरण' : 'Core Biomechanical Principle'}
+                        {language === 'HI' ? 'विस्तृत विवरण' : 'How we treat'}
                       </span>
                       <span className="w-1.5 h-1.5 rounded-full bg-[#181816]" />
                       <span className="text-xs font-clinical-mono font-bold text-[#181816]">
@@ -294,8 +300,8 @@ export const AboutUs: React.FC<AboutUsProps> = ({
                   <div className="bg-[#F7F4EE] p-4 rounded-2xl border border-[#E3DED3] flex items-center justify-between gap-4">
                     <div className="text-xs font-clinical-mono text-[#5A5750]">
                       {language === 'HI' 
-                        ? 'प्रत्येक सत्र में 1-on-1 डॉक्टर देखरेख और निरंतर रिकवरी ट्रैकिंग'
-                        : 'Dedicated 60-min sessions with continuous objective kinematic evaluation.'}
+                        ? 'हर सेशन में एक ही फिजियोथेरेपिस्ट पूरे समय आपके साथ।'
+                        : 'One physiotherapist stays with you for the whole session.'}
                     </div>
                     <button
                       onClick={onStartAssessment}
@@ -312,8 +318,8 @@ export const AboutUs: React.FC<AboutUsProps> = ({
         </div>
 
         {/* SECTION 3: MILESTONES & MUMBAI / THANE / BHIWANDI NETWORK */}
-        <div className="py-16 lg:py-24">
-          <div className="max-w-2xl mb-12">
+        <div className="py-10 lg:py-24">
+          <div className="max-w-2xl mb-8 lg:mb-12">
             <div className="flex items-center gap-2 text-xs font-clinical-mono uppercase tracking-[0.2em] text-[#181816] mb-2 font-bold">
               <MapPin size={13} className="text-[#181816]" />
               <span>{language === 'HI' ? 'यह कैसे काम करता है' : 'How it works'}</span>

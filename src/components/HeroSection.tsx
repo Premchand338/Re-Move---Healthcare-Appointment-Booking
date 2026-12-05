@@ -166,7 +166,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       aria-label={`${currentService.title}.`}
                     >
                       {`${currentService.title}.`.split(' ').map((word, index) => (
-                        <span key={`${currentService.id}-${word}-${index}`} className="inline-block overflow-hidden align-bottom">
+                        <span key={`${currentService.id}-${word}-${index}`} className={`inline-block overflow-hidden align-bottom ${index < currentService.title.split(' ').length - 1 ? 'mr-[0.22em]' : ''}`}>
                           <motion.span
                             initial={{ opacity: 0, y: '100%' }}
                             animate={{ opacity: 1, y: 0 }}
@@ -179,7 +179,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                           >
                             {word}
                           </motion.span>
-                          {index < currentService.title.split(' ').length - 1 && ' '}
                         </span>
                       ))}
                     </motion.span>

@@ -49,20 +49,26 @@ export function StickyBookingBar({ onQuickBook }: StickyBookingBarProps) {
 
       {/* Desktop: floating corner card */}
       <div className="hidden sm:flex items-center gap-3 bg-white border border-neutral-200 shadow-xl rounded-2xl p-3 pr-4 w-80">
-        <img
-          src={therapist.avatarUrl || 'https://via.placeholder.com/56'}
-          alt={therapist.fullName}
-          className="w-12 h-12 rounded-full object-cover border border-neutral-200 shrink-0"
-        />
+        {therapist.avatarUrl ? (
+          <img
+            src={therapist.avatarUrl}
+            alt=""
+            className="w-12 h-12 rounded-full object-cover border border-neutral-200 shrink-0"
+          />
+        ) : (
+          <span aria-hidden="true" className="w-12 h-12 rounded-full bg-[#1F1F1F] text-[#F7F4EE] font-editorial-serif flex items-center justify-center shrink-0">
+            {therapist.fullName.replace(/^Dr\.?\s+/i, '').split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}
+          </span>
+        )}
         <div className="min-w-0 flex-1">
           <p className="text-sm font-editorial-serif font-semibold text-neutral-900 truncate">
             {therapist.fullName}
           </p>
           <p className="text-[11px] font-clinical-mono text-neutral-500">
             {rating ? `★ ${rating}` : therapist.specialization}
-            {therapist.pricePerSession ? ` · ₹${therapist.pricePerSession}` : ''}
+            {Number(therapist.pricePerSession) > 0 ? ` · ₹${Number(therapist.pricePerSession).toLocaleString('en-IN')}` : ''}
           </p>
-          <p className="text-[11px] font-clinical-mono text-[#9B6A3D]">Next slot: {firstSlot}</p>
+          <p className="text-[11px] font-clinical-mono text-[#9B6A3D]">{firstSlot ? `Times from ${firstSlot}` : 'Book online · pick your time'}</p>
         </div>
         <button
           onClick={() => onQuickBook(therapist, firstSlot)}

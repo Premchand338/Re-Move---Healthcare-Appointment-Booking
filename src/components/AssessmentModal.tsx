@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { JointId, AssessmentState } from '../types';
 import { CLINICAL_JOINTS } from '../data/clinicalData';
@@ -63,6 +63,25 @@ export const AssessmentModal: React.FC<AssessmentModalProps> = ({
   const [profile, setProfile] = useState<Profile>(null);
   const navigate = useNavigate();
   const loggedIn = !!localStorage.getItem('token');
+
+  // Dialog behaviour: Esc closes, focus moves into the dialog, the page behind does not scroll,
+  // and focus returns to whatever opened it.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeRef.current(); };
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    dialogRef.current?.focus();
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = overflow;
+      opener?.focus?.();
+    };
+  }, [isOpen]);
 
   // Load therapists (and the signed-in patient's saved profile) when step 4 is reached
   useEffect(() => {
@@ -184,6 +203,7 @@ const handleSubmit = async () => {
     setError(null);
     onClose();
   };
+  closeRef.current = resetAndClose;
 
   // Snappy 160-180ms wizard step animation curves
   const stepVariants: Variants = {
@@ -210,8 +230,18 @@ const handleSubmit = async () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1F1F]/65 p-3 backdrop-blur-sm transition-opacity duration-150 sm:p-5">
-      <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#E3DED3] bg-[#F7F4EE] shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1F1F]/65 p-3 backdrop-blur-sm transition-opacity duration-150 sm:p-5"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) resetAndClose(); }}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="booking-dialog-title"
+        tabIndex={-1}
+        className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#E3DED3] bg-[#F7F4EE] shadow-2xl outline-none"
+      >
 
         {/* Modal Top Header */}
         <div className="flex items-center justify-between border-b border-white/10 bg-[#1F1F1F] px-5 py-4 text-[#F7F4EE] sm:px-7">
@@ -221,7 +251,7 @@ const handleSubmit = async () => {
             </span>
             <div className="min-w-0">
               <div className="font-clinical-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#F7F4EE]/65">Re-Move</div>
-              <div className="truncate font-editorial-serif text-lg font-semibold text-white sm:text-xl">Assessment &amp; booking</div>
+              <h2 id="booking-dialog-title" className="truncate font-editorial-serif text-lg font-semibold text-white sm:text-xl">Assessment &amp; booking</h2>
             </div>
           </div>
 
